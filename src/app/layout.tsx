@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import { spaceGrotesk } from "@/lib/fonts";
+import { portfolio } from "@/data/portfolio";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(portfolio.seo.url),
+  title: {
+    default: portfolio.seo.title,
+    template: `%s | ${portfolio.profile.name}`,
+  },
+  description: portfolio.seo.description,
+  keywords: portfolio.seo.keywords,
+  authors: [{ name: portfolio.profile.name, url: portfolio.seo.url }],
+  creator: portfolio.profile.name,
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: portfolio.seo.url,
+    title: portfolio.seo.title,
+    description: portfolio.seo.description,
+    siteName: portfolio.seo.title,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: portfolio.seo.title,
+    description: portfolio.seo.description,
+    creator: "@aditia_prtm",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} h-full antialiased dark`}
+    >
+      <body className="min-h-full bg-[#09090b] text-[#ededed] font-sans overflow-x-hidden selection:bg-white selection:text-black">
+        {children}
+      </body>
+    </html>
+  );
+}
+

@@ -1,56 +1,4 @@
-/**
- * Silk & Satin Monochrome Shader Configuration & GLSL
- * 
- * Generates an organic, flowing fabric surface using domain-warped Fractal Brownian
- * Motion (FBM) with normal estimation, specular sheen, and animated film grain.
- */
-
-export interface ShaderConfig {
-  /** Animation drift speed (0.04 - 0.09 for slow, hypnotic silk motion) */
-  speed: number;
-  /** Strength of the animated analogue film grain overlay (0.0 - 0.15) */
-  grainStrength: number;
-  /** Mouse tracking lerp smoothing factor (0.01 - 0.1) */
-  mouseLerp: number;
-  /** Wave scale factor (higher = more visible folds and drapery) */
-  waveScale: number;
-  /** Contrast curve power for the satin folds */
-  contrast: number;
-  /** 4-stop monochrome palette [R, G, B] normalized 0.0 - 1.0 */
-  colors: {
-    base: [number, number, number];      // Deep obsidian void
-    midDark: [number, number, number];   // Deep shadow fold
-    midLight: [number, number, number];  // Silk body steel gray
-    highlight: [number, number, number]; // Gleaming satin crest highlight
-  };
-}
-
-export const DEFAULT_SHADER_CONFIG: ShaderConfig = {
-  speed: 0.065,
-  grainStrength: 0.04,
-  mouseLerp: 0.045,
-  waveScale: 1.15,
-  contrast: 1.35,
-  colors: {
-    base: [0.04, 0.042, 0.048],        // #0a0a0c deep charcoal
-    midDark: [0.14, 0.145, 0.165],     // #24252a shadow fold
-    midLight: [0.42, 0.44, 0.49],      // #6b707d luminous satin body
-    highlight: [0.88, 0.90, 0.94],     // #e0e6f0 radiant silver silk sheen
-  },
-};
-
-export const VERTEX_SHADER = /* glsl */ `
-  attribute vec2 position;
-  attribute vec2 uv;
-  varying vec2 vUv;
-
-  void main() {
-    vUv = uv;
-    gl_Position = vec4(position, 0.0, 1.0);
-  }
-`;
-
-export const FRAGMENT_SHADER = /* glsl */ `
+export const fragmentShader = /* glsl */ `
   #ifdef GL_FRAGMENT_PRECISION_HIGH
   precision highp float;
   #else
@@ -121,7 +69,7 @@ export const FRAGMENT_SHADER = /* glsl */ `
     vec2 p = (uv - 0.5) * 2.0;
     p.x *= uResolution.x / uResolution.y;
 
-    // Apply scale for visible draped fabric ripples
+    // Apply wave scale
     p *= uWaveScale;
 
     // Subtle interactive mouse deflection
@@ -179,7 +127,7 @@ export const FRAGMENT_SHADER = /* glsl */ `
     float height = satinPattern(vUv, t, uMouse);
 
     // Left-to-right editorial balance:
-    // Left side (under the typography) stays deep charcoal for maximum contrast (7:1+),
+    // Left side (under typography) stays deep charcoal for maximum contrast (11:1+),
     // while the center and right sweep into luminous silver satin folds and highlights.
     float rightLuminance = smoothstep(0.12, 0.70, vUv.x);
     height = mix(height * 0.22, height, rightLuminance);
@@ -229,3 +177,4 @@ export const FRAGMENT_SHADER = /* glsl */ `
     gl_FragColor = vec4(color, 1.0);
   }
 `;
+

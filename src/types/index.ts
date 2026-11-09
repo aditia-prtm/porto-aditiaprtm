@@ -1,0 +1,104 @@
+/**
+ * Portfolio Type Definitions
+ * Strict types for all portfolio content, configuration, and components
+ */
+
+export interface Profile {
+  name: string;
+  role: string;
+  location: string;
+  bio: string;
+  email: string;
+  availability: string;
+}
+
+export interface Seo {
+  title: string;
+  description: string;
+  url: string;
+  ogImage?: string;
+  keywords: string[];
+}
+
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+export interface Cta {
+  label: string;
+  href: string;
+}
+
+export interface HeroData {
+  label: string;
+  heading: [string, string];
+  description: string;
+  primaryCta: Cta;
+  secondaryCta: Cta;
+}
+
+export interface SocialLink {
+  name: string;
+  url: string;
+  handle?: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  category: string;
+  year: string;
+  description: string;
+  tags: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+  featured?: boolean;
+  previewGraphic: "shader" | "analytics" | "editorial" | "ai";
+}
+
+export interface SkillCategory {
+  category: string;
+  items: string[];
+}
+
+export interface Experience {
+  company: string;
+  role: string;
+  period: string;
+  location: string;
+  summary: string;
+  highlights: string[];
+}
+
+export interface Service {
+  id: string;
+  index: string;
+  title: string;
+  description: string;
+  deliverables: string[];
+}
+
+export interface ContactData {
+  heading: string;
+  subheading: string;
+  description: string;
+  email: string;
+  location: string;
+  timezone: string;
+  status: string;
+}
+
+export interface Portfolio {
+  profile: Profile;
+  seo: Seo;
+  navigation: NavItem[];
+  hero: HeroData;
+  socials: SocialLink[];
+  projects: Project[];
+  skills: SkillCategory[];
+  experience: Experience[];
+  services: Service[];
+  contact: ContactData;
+}
+
