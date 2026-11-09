@@ -117,7 +117,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
           <div>
-            © 2025 {portfolio.profile.name}. All rights reserved.
+            © 2026 {portfolio.profile.name}. All rights reserved.
           </div>
 
           <button

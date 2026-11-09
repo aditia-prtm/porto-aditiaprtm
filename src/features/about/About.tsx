@@ -27,11 +27,6 @@ export function About() {
               grounded in engineering.
             </h2>
           </div>
-
-          <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-zinc-300 w-fit">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>{profile.availability}</span>
-          </div>
         </div>
 
         {/* Bio & Philosophy Grid */}

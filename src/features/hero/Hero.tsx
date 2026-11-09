@@ -19,17 +19,6 @@ export function Hero() {
 
       {/* Main Content Area */}
       <div className="relative z-10 my-auto pt-12 sm:pt-20 pb-8 sm:pb-16 w-full max-w-3xl flex flex-col justify-center">
-        {/* Small label above heading */}
-        <div
-          className="hero-fade-in flex items-center gap-2 mb-4 sm:mb-6"
-          style={{ animationDelay: "150ms" }}
-        >
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-xs sm:text-sm font-mono tracking-wider uppercase text-zinc-300">
-            {hero.label}
-          </span>
-        </div>
-
         {/* 2-line Heading with Stagger 2 */}
         <h1
           className="hero-fade-in text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.05] mb-6 sm:mb-8 text-balance"
@@ -82,17 +71,6 @@ export function Hero() {
               &rarr;
             </span>
           </Button>
-        </div>
-      </div>
-
-      {/* Bottom corner details */}
-      <div className="relative z-10 w-full flex items-center justify-between pt-6 text-xs font-mono text-zinc-500">
-        <div className="flex items-center gap-3">
-          <span className="w-8 h-px bg-white/20" />
-          <span className="tracking-widest uppercase text-[11px] text-zinc-400">Scroll</span>
-        </div>
-        <div className="tracking-widest uppercase text-[11px] text-zinc-400">
-          A<span className="text-zinc-600">.</span>
         </div>
       </div>
     </section>

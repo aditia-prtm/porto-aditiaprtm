@@ -15,15 +15,15 @@ export interface HeroBackgroundConfig {
 
 export const heroConfig: HeroBackgroundConfig = {
   speed: 0.05,
-  grainStrength: 0.07,
+  grainStrength: 0.05,
   mouseLerp: 0.045,
   waveScale: 0.65,
-  contrast: 1.25,
+  contrast: 1.0,
   maxDpr: 2,
   colors: {
-    base: [0.065, 0.068, 0.072],       // #111112 deep obsidian velvet
-    midDark: [0.12, 0.122, 0.125],     // #1f1f20 deep graphite valley
-    midLight: [0.28, 0.28, 0.275],     // #474746 warm smoke gray
-    highlight: [0.48, 0.475, 0.455],   // #7a7974 warm luminous silver mist
+    base: [0.05, 0.05, 0.05],       // #0d0d0d deep neutral black
+    midDark: [0.12, 0.12, 0.12],   // #1f1f1f neutral graphite
+    midLight: [0.24, 0.24, 0.24],   // #3d3d3d soft neutral gray
+    highlight: [0.42, 0.42, 0.42], // #6b6b6b luminous neutral silver
   },
 };
