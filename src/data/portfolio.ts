@@ -5,23 +5,27 @@ export const portfolio: Portfolio = {
     name: "Aditia Pratama",
     role: "Frontend Engineer",
     location: "Palembang, Indonesia",
-    bio: "I'm Aditia Pratama, an engineer crafting high-performance digital experiences and thoughtful web interfaces at the intersection of design, motion, and code.",
+    bio: "Informatics Engineering student at Universitas Sriwijaya (UNSRI) crafting responsive web applications, interactive interfaces, and full-stack solutions.",
     email: "mhdaditiapratama268@gmail.com",
     availability: "Available for select freelance & full-time roles",
   },
 
   seo: {
-    title: "Aditia Pratama — Frontend Engineer",
+    title: "Aditia Pratama — Frontend Engineer & Full-Stack Developer",
     description:
-      "Portfolio of Aditia Pratama: building high-performance digital products, WebGL experiences, and thoughtful web interfaces that feel effortless.",
+      "Portfolio of Aditia Pratama: Informatics Engineering student at UNSRI building responsive web applications, interactive interfaces, and full-stack solutions.",
     url: "https://aditiaprtm.vercel.app",
     keywords: [
+      "Aditia Pratama",
       "Frontend Engineer",
-      "UI Engineer",
-      "WebGL",
+      "Full-Stack Developer",
       "Next.js",
       "React",
+      "TypeScript",
       "Tailwind CSS",
+      "Supabase",
+      "UNSRI",
+      "Palembang",
     ],
   },
 
@@ -36,9 +40,26 @@ export const portfolio: Portfolio = {
     label: "Frontend Engineer, based in Palembang, Indonesia",
     heading: ["I build products that", "feel effortless."],
     description:
-      "I'm Aditia Pratama, an Informatics Engineering student thath focused on full-stack web development, aiming to explore Artificial Intelligence and Machine Learning.",
+      "I'm Aditia Pratama, an Informatics Engineering student focused on full-stack web development, aiming to explore Artificial Intelligence and Machine Learning.",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
+  },
+
+  about: {
+    paragraphs: [
+      "I am an Informatics Engineering student at Universitas Sriwijaya (UNSRI) based in Palembang, specializing in building modern web applications with thoughtful user experiences and robust architectures.",
+      "My focus bridges frontend engineering and full-stack integration: architecting type-safe applications with Next.js, React, and TypeScript, integrating scalable BaaS backends with Supabase, and exploring practical implementations of Artificial Intelligence and Machine Learning.",
+      "Driven by continuous learning and community impact, I actively contribute to campus tech organizations and open-ended software initiatives—from national informatics competition platforms to campus civic reporting tools.",
+    ],
+    philosophy: {
+      quote: "Simplicity is not the absence of clutter, but the mastery of complexity.",
+    },
+    stats: [
+      { label: "FOCUS", value: "Frontend & Full-Stack" },
+      { label: "LOCATION", value: "Palembang, ID" },
+      { label: "EDUCATION", value: "Informatics (UNSRI)" },
+      { label: "STACK", value: "Next.js & Supabase" },
+    ],
   },
 
   socials: [
@@ -57,167 +78,140 @@ export const portfolio: Portfolio = {
       description:
         "Official website for SRIFOTON, a national annual informatics exhibition and competition by HMIF UNSRI.",
       tags: ["Next.js", "Supabase", "GROQ API", "TypeScript", "Tailwind CSS"],
+      image: "/work/Srifoton.png",
       liveUrl: "https://srifoton.hmifunsri.com",
       githubUrl: "private",
       featured: true,
-      previewGraphic: "shader",
     },
     {
-      id: "nova-terminal",
-      title: "Nova Financial Terminal",
+      id: "laporunsri",
+      title: "LaporUNSRI",
       category: "Web Application",
-      year: "2024",
+      year: "2026",
       description:
-        "Real-time asset intelligence workspace engineered with sub-millisecond data updates, kinetic charts, and keyboard-first command palettes.",
-      tags: ["React 19", "TypeScript", "WebSockets", "Canvas API", "Tailwind CSS"],
-      liveUrl: "https://example.com/nova-terminal",
-      githubUrl: "https://github.com/aditia-prtm/nova-terminal",
+        "A campus civic reporting platform for voicing, mapping, and tracking problematic campus facilities and infrastructure.",
+      tags: ["React.js", "Leaflet API", "TypeScript", "Supabase", "Tailwind CSS"],
+      image: "/work/laporunsri.png",
+      liveUrl: "https://lapor-unsri.vercel.app",
+      githubUrl: "private",
       featured: true,
-      previewGraphic: "analytics",
-    },
-    {
-      id: "monolith-studio",
-      title: "Monolith Architecture",
-      category: "Art Direction & Development",
-      year: "2023",
-      description:
-        "Immersive editorial portfolio showcasing avant-garde architectural works with momentum scrolling, dynamic light maps, and micro-interactions.",
-      tags: ["Next.js", "Lenis", "Framer Motion", "Tailwind CSS"],
-      liveUrl: "https://example.com/monolith",
-      githubUrl: "https://github.com/aditia-prtm/monolith",
-      featured: false,
-      previewGraphic: "editorial",
-    },
-    {
-      id: "scribe-engine",
-      title: "Scribe AI Workspace",
-      category: "Product Design & Engineering",
-      year: "2023",
-      description:
-        "Distraction-free generative markdown canvas pairing contextual LLM latency streaming with an ultra-minimalist dark mode layout.",
-      tags: ["Next.js", "TypeScript", "FastAPI", "Tailwind CSS", "OpenAI"],
-      liveUrl: "https://example.com/scribe",
-      githubUrl: "https://github.com/aditia-prtm/scribe",
-      featured: false,
-      previewGraphic: "ai",
     },
   ],
 
   skills: [
     {
       category: "Frontend Engineering",
-      items: ["Next.js (App Router)", "React 19", "TypeScript", "Tailwind CSS v4", "State Machines", "Web Workers"],
+      items: ["Next.js", "React.js", "TypeScript", "Tailwind CSS", "State Machines", "Web Workers"],
     },
     {
-      category: "Creative Development",
-      items: ["WebGL / GLSL", "OGL", "Three.js", "Shader Programming", "Canvas 2D", "Interactive Audio"],
+      category: "Backend Engineering",
+      items: ["Node.js", "Express.js", "Supabase", "PostgreSQL", "MySQL"],
+    },
+    {
+      category: "Data Science & AI",
+      items: ["Python", "Scikit-learn", "Pandas", "NumPy"],
+    },
+    {
+      category: "Tools & Platform",
+      items: ["Git", "GitHub", "Figma", "VS Code", "Vercel", "Netlify", "Railway"],
+    },
+    {
+      category: "Languages",
+      items: ["English", "Indonesia"],
     },
   ],
 
   experience: [
     {
-      company: "Studio Obsidian",
-      role: "Lead Creative Developer",
-      period: "2023 — Present",
-      location: "Jakarta (Remote)",
+      company: "Himpunan Mahasiswa Informatika UNSRI",
+      role: "Information Technology Development Staff",
+      period: "2026 — 2027",
+      location: "Palembang",
       summary:
-        "Leading technical architecture for brand experiences, interactive 3D web applications, and high-performance design systems.",
+        "Contributed to departmental web initiatives and digital platforms, supporting student organization operations through technology solutions and educational programming.",
       highlights: [
-        "Architected WebGL shaders and micro-interactions delivering 60 FPS across desktop and mobile devices",
-        "Engineered scalable design system libraries consumed across 8+ international client platforms",
-        "Improved Core Web Vitals to sub-1.2s LCP and zero layout shifts across enterprise web builds",
+        "Applied modern full-stack development skills that support organizational needs.",
+        "Served as the Curriculum Division Coordinator for the 2026 IT Freshmen Programming Training, designing and overseeing the delivery of foundational programming modules for new students."
       ],
     },
     {
-      company: "Aura Digital Labs",
-      role: "Senior UI Engineer",
-      period: "2021 — 2023",
-      location: "Jakarta",
+      company: "SRIFOTON",
+      role: "Web Developer",
+      period: "2026",
+      location: "Palembang",
       summary:
-        "Developed data-intensive fintech dashboards, design system components, and real-time streaming tools.",
+        "Developed, scaled, and updated cross-functional features and dynamic content across multiple web pages to meet shifting requirements.",
       highlights: [
-        "Built canvas-based high-throughput financial charting modules handling 50k+ data points per second",
-        "Pioneered WCAG AA accessibility compliance across all company frontend repositories",
-      ],
-    },
-    {
-      company: "Nexa Tech",
-      role: "Frontend Developer",
-      period: "2020 — 2021",
-      location: "Jakarta",
-      summary:
-        "Engineered responsive web applications, interactive landing pages, and component libraries with modern React and TypeScript.",
-      highlights: [
-        "Refactored legacy monolith into modular Next.js application, reducing build times by 45%",
-        "Collaborated with product designers to implement pixel-perfect micro-animations",
+        "Engineered the secure authentication module and integrated smooth UI animations to elevate the overall user experience",
+        "Resolved complex layout bugs and cross-device responsiveness issues, ensuring seamless platform performance on all screen sizes."
       ],
     },
   ],
 
   services: [
     {
-      id: "creative-dev",
+      id: "frontend-development",
       index: "01",
-      title: "Creative Development & WebGL",
+      title: "Frontend Web Development",
       description:
-        "Bespoke shaders, 3D interactive graphics, and organic motion designed to captivate users while maintaining silky 60 FPS performance.",
+        "Building responsive, fast, and interactive web applications using Next.js, React, and TypeScript with clean code architecture and fluid user experiences.",
       deliverables: [
-        "Custom GLSL fragment & vertex shaders",
-        "Interactive 3D canvas / OGL / Three.js scenes",
-        "Kinetic scroll & mouse parallax experiences",
-        "Graceful fallbacks for reduced-motion & low-power GPUs",
+        "Modern Next.js App Router & React component development",
+        "Type-safe application architecture with TypeScript",
+        "Responsive, mobile-first styling with Tailwind CSS",
+        "Smooth micro-interactions and transitions",
       ],
     },
     {
-      id: "design-systems",
+      id: "fullstack-baas",
       index: "02",
-      title: "Design Systems & UI Engineering",
+      title: "Full-Stack & BaaS Integration",
       description:
-        "Robust, type-safe component architectures that translate design tokens into reusable, accessible, and scalable interface primitives.",
+        "Connecting modern frontend interfaces with robust backend architectures, secure authentication, and real-time cloud databases.",
       deliverables: [
-        "Comprehensive Figma-to-code token mapping",
-        "Accessible components meeting WCAG 2.1 AA",
-        "Strict TypeScript APIs with variant management (cva)",
-        "Documentation and interactive component playgrounds",
+        "Supabase database design and Row Level Security (RLS)",
+        "Relational database management (PostgreSQL & MySQL)",
+        "RESTful API endpoints and Node.js server logic",
+        "Role-based authentication & session management",
       ],
     },
     {
-      id: "web-apps",
+      id: "interactive-apis",
       index: "03",
-      title: "Full-Stack Web Applications",
+      title: "API & Interactive Services",
       description:
-        "Modern Next.js web applications engineered for speed, clean modularity, search engine visibility, and seamless data flows.",
+        "Integrating third-party services, interactive map solutions, and AI endpoints to power smart, dynamic, and data-driven web applications.",
       deliverables: [
-        "Next.js App Router architecture with Server Components",
-        "Real-time data streaming & WebSocket integrations",
-        "Edge computing & API route implementations",
-        "Optimized database queries and state management",
+        "Interactive geolocation & Leaflet mapping systems",
+        "AI/LLM integrations via GROQ & cloud AI APIs",
+        "Real-time data streaming & live state synchronization",
+        "Resilient client-server data fetching & error handling",
       ],
     },
     {
-      id: "performance",
+      id: "figma-to-code",
       index: "04",
-      title: "Performance & Accessibility Audit",
+      title: "Figma to Code & UI Engineering",
       description:
-        "Deep profiling and optimization of web applications to achieve 95+ Lighthouse scores, sub-2s LCP, and zero cumulative layout shifts.",
+        "Translating design mockups into pixel-perfect, accessible, and production-ready code with meticulous attention to detail.",
       deliverables: [
-        "Core Web Vitals profiling and remediation",
-        "Bundle size splitting and dynamic import strategy",
-        "Screen reader & keyboard navigation audits",
-        "GPU memory and WebGL render loop optimizations",
+        "Pixel-perfect Figma to React/Next.js implementation",
+        "Modular, reusable UI component systems",
+        "Semantic HTML & WCAG accessibility best practices",
+        "Cross-browser compatibility & device optimization",
       ],
     },
   ],
 
   contact: {
     heading: "Let's create something memorable.",
-    subheading: "Open for select freelance projects and engineering opportunities.",
+    subheading: "Open for freelance projects and engineering opportunities.",
     description:
-      "Whether you need an immersive creative experience, a design system from scratch, or a high-performance web application, my inbox is open.",
+      "Whether you need a modern web application, frontend engineering, API integration, or collaboration on tech initiatives, my inbox is always open.",
     email: "mhdaditiapratama268@gmail.com",
     location: "Palembang, Indonesia (GMT+7)",
-    timezone: "UTC/GMT +7",
-    status: "Currently available for Q1/Q2 engagements",
+    timezone: "UTC/GMT +7 (WIB)",
+    status: "Open for freelance & engineering opportunities",
   },
 };
 
