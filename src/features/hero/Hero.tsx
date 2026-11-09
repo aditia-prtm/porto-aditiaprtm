@@ -31,7 +31,7 @@ export function Hero() {
 
         {/* Bio Paragraph with Stagger 3 */}
         <p
-          className="hero-fade-in text-base sm:text-lg md:text-xl text-zinc-400 font-normal leading-relaxed max-w-xl mb-8 sm:mb-10 text-pretty"
+          className="hero-fade-in text-base sm:text-lg md:text-xl text-white font-normal leading-relaxed max-w-xl mb-8 sm:mb-10 text-pretty"
           style={{ animationDelay: "450ms" }}
         >
           {hero.description}

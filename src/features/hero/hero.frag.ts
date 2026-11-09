@@ -28,7 +28,7 @@ export const fragmentShader = /* glsl */ `
     return fract(p.x * p.y);
   }
 
-  // Smooth quintic interpolation noise for fluid, silky transitions
+  // Smooth quintic interpolation noise for fluid, smoky billows
   float smoothNoise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -42,7 +42,7 @@ export const fragmentShader = /* glsl */ `
     return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
   }
 
-  // Directional rotation for diagonal fabric pleating
+  // Directional rotation for diagonal smoke drapery
   vec2 rotate(vec2 p) {
     return vec2(p.x * 0.819 + p.y * 0.573, -p.x * 0.573 + p.y * 0.819);
   }
@@ -51,70 +51,24 @@ export const fragmentShader = /* glsl */ `
   float fbm(vec2 p) {
     float value = 0.0;
     float amplitude = 0.52;
-    vec2 shift = vec2(31.4, 62.8);
+    vec2 shift = vec2(3.14, 6.28);
 
     for (int i = 0; i < 4; i++) {
       value += amplitude * smoothNoise(p);
-      p = rotate(p) * 2.02 + shift;
+      p = rotate(p) * 2.05 + shift;
       amplitude *= 0.48;
     }
     return value;
   }
 
   // ---------------------------------------------------------
-  // Domain Warped Satin Surface
-  // ---------------------------------------------------------
-  float satinPattern(vec2 uv, float t, vec2 mouse) {
-    // Aspect-ratio correction: center origin & preserve natural proportions
-    vec2 p = (uv - 0.5) * 2.0;
-    p.x *= uResolution.x / uResolution.y;
-
-    // Apply wave scale
-    p *= uWaveScale;
-
-    // Subtle interactive mouse deflection
-    vec2 mouseNorm = (mouse - 0.5) * 2.0;
-    mouseNorm.x *= uResolution.x / uResolution.y;
-    vec2 mouseDelta = p - mouseNorm;
-    float mouseDist = length(mouseDelta);
-    float mouseInfluence = smoothstep(1.5, 0.0, mouseDist);
-    p += normalize(mouseDelta + vec2(0.001)) * mouseInfluence * 0.14;
-
-    // Organic drift vectors
-    vec2 v1 = vec2(t * 0.06, t * 0.03);
-    vec2 v2 = vec2(-t * 0.04, t * 0.05);
-
-    // Layer 1 domain warp (large sweeping flow)
-    vec2 q = vec2(
-      fbm(p + v1),
-      fbm(p + vec2(4.2, 1.8) + v2)
-    );
-
-    // Layer 2 domain warp (creates diagonal satin ridges)
-    vec2 r = vec2(
-      fbm(p + 2.8 * q + vec2(1.8, 5.2) + vec2(t * 0.02, -t * 0.025)),
-      fbm(p + 2.4 * q + vec2(6.1, 2.9) + vec2(-t * 0.025, t * 0.02))
-    );
-
-    // Final composite noise
-    float f = fbm(p + 3.2 * r);
-
-    // Sinusoidal drapery equation to produce clear satin ribbon folds
-    float foldWaves = sin(f * 4.2 + (p.x * 0.35 + p.y * 0.65) * 2.5 + r.x * 2.0);
-    foldWaves = 0.5 + 0.5 * foldWaves;
-
-    // Contrast shaping
-    return pow(foldWaves, uContrast);
-  }
-
-  // ---------------------------------------------------------
-  // Film Grain Generator (dynamic per-frame analogue grain)
+  // Film Grain (24 FPS analogue grain for cinematic cadence)
   // ---------------------------------------------------------
   float animatedGrain(vec2 uv, float t) {
-    float frame = mod(t * 60.0, 1000.0);
-    vec2 grainUv = uv * uResolution * 0.85;
-    float noiseVal = fract(sin(dot(grainUv + vec2(frame * 17.13, frame * 37.49), vec2(12.9898, 78.233))) * 43758.5453);
-    return (noiseVal - 0.5) * 2.0;
+    float frame = floor(mod(t * 24.0, 60.0));
+    vec2 p = uv * uResolution.xy;
+    float n = fract(sin(dot(p + vec2(frame * 17.13, frame * 37.49), vec2(12.9898, 78.233))) * 43758.5453);
+    return (n - 0.5);
   }
 
   // ---------------------------------------------------------
@@ -123,51 +77,63 @@ export const fragmentShader = /* glsl */ `
   void main() {
     float t = uTime * uSpeed;
 
-    // Compute satin fold height
-    float height = satinPattern(vUv, t, uMouse);
+    // Aspect-ratio correction centered at origin
+    vec2 p = (vUv - 0.5) * 2.0;
+    p.x *= uResolution.x / uResolution.y;
+    p *= uWaveScale;
 
-    // Left-to-right editorial balance:
-    // Left side (under typography) stays deep charcoal for maximum contrast (11:1+),
-    // while the center and right sweep into luminous silver satin folds and highlights.
-    float rightLuminance = smoothstep(0.12, 0.70, vUv.x);
-    height = mix(height * 0.22, height, rightLuminance);
+    // Smooth organic mouse interaction (gentle deflection)
+    vec2 mouseNorm = (uMouse - 0.5) * 2.0;
+    mouseNorm.x *= uResolution.x / uResolution.y;
+    vec2 mouseDelta = p - mouseNorm;
+    float mouseDist = length(mouseDelta);
+    float mouseInfluence = smoothstep(1.5, 0.0, mouseDist);
+    p += normalize(mouseDelta + vec2(0.001)) * mouseInfluence * 0.10;
 
-    // Numerical gradient estimation for pseudo-normal lighting
-    vec2 eps = vec2(3.0 / uResolution.y, 0.0);
-    float hL = satinPattern(vUv - eps.xy, t, uMouse);
-    float hR = satinPattern(vUv + eps.xy, t, uMouse);
-    float hD = satinPattern(vUv - eps.yx, t, uMouse);
-    float hU = satinPattern(vUv + eps.yx, t, uMouse);
+    // Slow organic drift vectors
+    vec2 v1 = vec2(t * 0.045, t * 0.025);
+    vec2 v2 = vec2(-t * 0.030, t * 0.040);
 
-    vec3 normal = normalize(vec3((hL - hR) * 3.5, (hD - hU) * 3.5, 1.0));
+    // Layer 1 Domain Warp
+    vec2 q = vec2(
+      fbm(p + v1),
+      fbm(p + vec2(3.1, 1.7) + v2)
+    );
 
-    // Directional light from top-right for silk luster
-    vec3 lightDir = normalize(vec3(0.60, 0.70, 0.50));
-    float diffuse = clamp(dot(normal, lightDir), 0.0, 1.0);
+    // Layer 2 Domain Warp (creates the broad curved silk/smoke contours)
+    vec2 r = vec2(
+      fbm(p + 2.2 * q + vec2(1.2, 5.4) + vec2(t * 0.015, -t * 0.02)),
+      fbm(p + 2.0 * q + vec2(5.3, 2.6) + vec2(-t * 0.02, t * 0.015))
+    );
 
-    // Specular highlight (anisotropic silk luster)
-    vec3 viewDir = vec3(0.0, 0.0, 1.0);
-    vec3 halfVec = normalize(lightDir + viewDir);
-    float specular = pow(clamp(dot(normal, halfVec), 0.0, 1.0), 10.0) * 0.55;
+    // Sweeping diagonal satin/smoke folds
+    float diag = p.x * 0.707 - p.y * 0.707;
+    float waves = sin(diag * 2.2 + fbm(p + 2.0 * r) * 3.8 + r.x * 1.5);
+    waves = 0.5 + 0.5 * waves;
 
-    // Multi-stop monochrome color ramp
+    // Contrast shaping
+    float folds = pow(waves, uContrast);
+
+    // Balanced left-to-right illumination matching reference:
+    // Left side stays calm dark charcoal for text contrast (WCAG AAA),
+    // center & right sweep into luminous smoky silver billows
+    float leftCalm = 0.35 + 0.65 * smoothstep(-0.8, 0.4, p.x);
+    float density = folds * leftCalm;
+
+    // Color ramp matching walaszczyk.studio reference:
     vec3 color;
-    if (height < 0.25) {
-      float factor = height / 0.25;
+    if (density < 0.28) {
+      float factor = density / 0.28;
       color = mix(uColorBase, uColorMidDark, smoothstep(0.0, 1.0, factor));
-    } else if (height < 0.65) {
-      float factor = (height - 0.25) / (0.65 - 0.25);
+    } else if (density < 0.68) {
+      float factor = (density - 0.28) / (0.68 - 0.28);
       color = mix(uColorMidDark, uColorMidLight, smoothstep(0.0, 1.0, factor));
     } else {
-      float factor = (height - 0.65) / (1.0 - 0.65);
+      float factor = (density - 0.68) / (1.0 - 0.68);
       color = mix(uColorMidLight, uColorHighlight, smoothstep(0.0, 1.0, factor));
     }
 
-    // Blend lighting, specular silk sheen, and crest luster
-    color += uColorHighlight * specular * (height * 0.75 + 0.25);
-    color *= (0.75 + 0.40 * diffuse);
-
-    // Apply animated analogue film grain
+    // Apply tactile 35mm film grain
     float grain = animatedGrain(vUv, uTime);
     color += grain * uGrainStrength;
 
@@ -177,4 +143,3 @@ export const fragmentShader = /* glsl */ `
     gl_FragColor = vec4(color, 1.0);
   }
 `;
-
