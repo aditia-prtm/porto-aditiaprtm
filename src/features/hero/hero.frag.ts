@@ -42,7 +42,7 @@ export const fragmentShader = /* glsl */ `
     return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
   }
 
-  // Directional rotation for diagonal smoke drapery
+  // Directional rotation function to create organic fluid eddies
   vec2 rotate(vec2 p) {
     return vec2(p.x * 0.819 + p.y * 0.573, -p.x * 0.573 + p.y * 0.819);
   }
@@ -62,12 +62,12 @@ export const fragmentShader = /* glsl */ `
   }
 
   // ---------------------------------------------------------
-  // Film Grain (24 FPS analogue grain for cinematic cadence)
+  // Seamless 35mm Film Grain (per-pixel dynamic noise)
   // ---------------------------------------------------------
   float animatedGrain(vec2 uv, float t) {
-    float frame = floor(mod(t * 24.0, 60.0));
     vec2 p = uv * uResolution.xy;
-    float n = fract(sin(dot(p + vec2(frame * 17.13, frame * 37.49), vec2(12.9898, 78.233))) * 43758.5453);
+    float seed = dot(p, vec2(12.9898, 78.233)) + fract(t * 13.37) * 43758.5453;
+    float n = fract(sin(seed) * 43758.5453);
     return (n - 0.5);
   }
 
@@ -88,36 +88,36 @@ export const fragmentShader = /* glsl */ `
     vec2 mouseDelta = p - mouseNorm;
     float mouseDist = length(mouseDelta);
     float mouseInfluence = smoothstep(1.5, 0.0, mouseDist);
-    p += normalize(mouseDelta + vec2(0.001)) * mouseInfluence * 0.10;
+    p += normalize(mouseDelta + vec2(0.001)) * mouseInfluence * 0.09;
 
-    // Slow organic drift vectors
-    vec2 v1 = vec2(t * 0.045, t * 0.025);
-    vec2 v2 = vec2(-t * 0.030, t * 0.040);
+    // Continuous slow drift vectors
+    vec2 v1 = vec2(t * 0.040, t * 0.020);
+    vec2 v2 = vec2(-t * 0.025, t * 0.035);
 
     // Layer 1 Domain Warp
     vec2 q = vec2(
       fbm(p + v1),
-      fbm(p + vec2(3.1, 1.7) + v2)
+      fbm(p + vec2(4.2, 1.8) + v2)
     );
 
     // Layer 2 Domain Warp (creates the broad curved silk/smoke contours)
     vec2 r = vec2(
-      fbm(p + 2.2 * q + vec2(1.2, 5.4) + vec2(t * 0.015, -t * 0.02)),
-      fbm(p + 2.0 * q + vec2(5.3, 2.6) + vec2(-t * 0.02, t * 0.015))
+      fbm(p + 2.2 * q + vec2(1.8, 5.2) + vec2(t * 0.015, -t * 0.018)),
+      fbm(p + 2.0 * q + vec2(6.1, 2.9) + vec2(-t * 0.018, t * 0.015))
     );
 
-    // Sweeping diagonal satin/smoke folds
-    float diag = p.x * 0.707 - p.y * 0.707;
-    float waves = sin(diag * 2.2 + fbm(p + 2.0 * r) * 3.8 + r.x * 1.5);
-    waves = 0.5 + 0.5 * waves;
+    // Pure composite FBM: organic volumetric fluid smoke (ZERO periodic lines or stripes!)
+    float f = fbm(p + 2.4 * r);
 
-    // Contrast shaping
-    float folds = pow(waves, uContrast);
+    // Normalizing & contrast shaping
+    f = clamp((f - 0.18) / 0.72, 0.0, 1.0);
+    f = f * f * (3.0 - 2.0 * f);
+    float folds = pow(f, uContrast);
 
     // Balanced left-to-right illumination matching reference:
     // Left side stays calm dark charcoal for text contrast (WCAG AAA),
     // center & right sweep into luminous smoky silver billows
-    float leftCalm = 0.35 + 0.65 * smoothstep(-0.8, 0.4, p.x);
+    float leftCalm = 0.35 + 0.65 * smoothstep(-0.8, 0.3, p.x);
     float density = folds * leftCalm;
 
     // Color ramp matching walaszczyk.studio reference:

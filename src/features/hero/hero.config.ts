@@ -15,10 +15,10 @@ export interface HeroBackgroundConfig {
 
 export const heroConfig: HeroBackgroundConfig = {
   speed: 0.05,
-  grainStrength: 0.075,
+  grainStrength: 0.07,
   mouseLerp: 0.045,
-  waveScale: 0.75,
-  contrast: 1.55,
+  waveScale: 0.65,
+  contrast: 1.25,
   maxDpr: 2,
   colors: {
     base: [0.065, 0.068, 0.072],       // #111112 deep obsidian velvet
