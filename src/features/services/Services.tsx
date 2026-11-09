@@ -28,9 +28,7 @@ export function Services() {
           </div>
 
           <p className="max-w-md text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
-            From experimental interactive graphics to enterprise-scale design
-            systems, I help brands and forward-thinking companies ship distinct,
-            lightning-fast products.
+            From modern responsive interfaces to full-stack integrations and interactive map services, I craft web solutions engineered for performance, clean architecture, and intuitive user experiences.
           </p>
         </div>
 

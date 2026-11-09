@@ -106,30 +106,24 @@ export const fragmentShader = /* glsl */ `
       fbm(p + 2.0 * q + vec2(6.1, 2.9) + vec2(-t * 0.018, t * 0.015))
     );
 
-    // Pure composite FBM: organic volumetric fluid smoke (ZERO periodic lines or stripes!)
+    // Pure composite FBM: organic volumetric fluid smoke
     float f = fbm(p + 2.4 * r);
 
-    // Normalizing & contrast shaping
-    f = clamp((f - 0.18) / 0.72, 0.0, 1.0);
-    f = f * f * (3.0 - 2.0 * f);
-    float folds = pow(f, uContrast);
+    // Normalizing & smooth organic contrast shaping
+    f = clamp((f - 0.15) / 0.70, 0.0, 1.0);
+    f = smoothstep(0.0, 1.0, f);
+    float density = f;
 
-    // Balanced left-to-right illumination matching reference:
-    // Left side stays calm dark charcoal for text contrast (WCAG AAA),
-    // center & right sweep into luminous smoky silver billows
-    float leftCalm = 0.35 + 0.65 * smoothstep(-0.8, 0.3, p.x);
-    float density = folds * leftCalm;
-
-    // Color ramp matching walaszczyk.studio reference:
+    // Uniform, seamless monochrome tonal mapping across the entire canvas
     vec3 color;
-    if (density < 0.28) {
-      float factor = density / 0.28;
+    if (density < 0.33) {
+      float factor = density / 0.33;
       color = mix(uColorBase, uColorMidDark, smoothstep(0.0, 1.0, factor));
-    } else if (density < 0.68) {
-      float factor = (density - 0.28) / (0.68 - 0.28);
+    } else if (density < 0.66) {
+      float factor = (density - 0.33) / 0.33;
       color = mix(uColorMidDark, uColorMidLight, smoothstep(0.0, 1.0, factor));
     } else {
-      float factor = (density - 0.68) / (1.0 - 0.68);
+      float factor = (density - 0.66) / 0.34;
       color = mix(uColorMidLight, uColorHighlight, smoothstep(0.0, 1.0, factor));
     }
 

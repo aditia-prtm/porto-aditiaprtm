@@ -8,12 +8,10 @@ import { Container } from "@/components/ui/Container";
 export function Work() {
   const [activeFilter, setActiveFilter] = useState<string>("All");
 
-  const categories = [
-    "All",
-    "Creative Engineering",
-    "Web Application",
-    "Art Direction & Development",
-  ];
+  const categories = React.useMemo(() => {
+    const set = new Set(portfolio.projects.map((p) => p.category));
+    return ["All", ...Array.from(set)];
+  }, []);
 
   const filteredProjects =
     activeFilter === "All"
@@ -48,9 +46,7 @@ export function Work() {
           </div>
 
           <p className="max-w-md text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
-            A curated index of production applications, interactive web
-            experiments, and design systems with an emphasis on craftsmanship,
-            speed, and spatial flow.
+            A curated index of production applications, event platforms, and web engineering projects with an emphasis on craftsmanship, reliability, and smooth user experiences.
           </p>
         </div>
 

@@ -51,10 +51,11 @@ export interface Project {
   year: string;
   description: string;
   tags: string[];
+  image?: string;
   liveUrl?: string;
   githubUrl?: string;
   featured?: boolean;
-  previewGraphic: "shader" | "analytics" | "editorial" | "ai";
+  previewGraphic?: "shader" | "analytics" | "editorial" | "ai";
 }
 
 export interface SkillCategory {
@@ -89,11 +90,21 @@ export interface ContactData {
   status: string;
 }
 
+export interface AboutData {
+  paragraphs: string[];
+  philosophy: {
+    quote: string;
+    author?: string;
+  };
+  stats: Array<{ label: string; value: string }>;
+}
+
 export interface Portfolio {
   profile: Profile;
   seo: Seo;
   navigation: NavItem[];
   hero: HeroData;
+  about: AboutData;
   socials: SocialLink[];
   projects: Project[];
   skills: SkillCategory[];
