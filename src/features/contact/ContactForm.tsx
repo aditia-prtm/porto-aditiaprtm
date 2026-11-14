@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { FiCheck } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 
 export function ContactForm() {
@@ -30,20 +31,7 @@ export function ContactForm() {
       {submitted ? (
         <div className="py-12 text-center space-y-4">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 text-white mb-2">
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
+            <FiCheck className="w-6 h-6" aria-hidden="true" />
           </div>
           <h4 className="text-xl font-semibold text-white">
             Message received!

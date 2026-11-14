@@ -1,4 +1,5 @@
 import React from "react";
+import { FiCheck } from "react-icons/fi";
 import type { Service } from "@/types";
 import { StaggerItem } from "@/components/ui/Motion";
 
@@ -39,20 +40,10 @@ export function ServiceCard({ service }: ServiceCardProps) {
                 key={i}
                 className="text-xs text-zinc-300 flex items-start gap-2.5 leading-snug"
               >
-                <svg
+                <FiCheck
                   className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5 group-hover:text-white transition-colors"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
+                />
                 <span>{item}</span>
               </li>
             ))}
