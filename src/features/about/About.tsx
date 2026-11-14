@@ -11,7 +11,7 @@ export function About() {
   return (
     <section
       id="about"
-      className="relative z-10 w-full py-24 sm:py-32 bg-zinc-950 border-t border-white/10 text-white"
+      className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] border-t border-white/10 text-white"
     >
       <Container size="lg">
         {/* Section Header */}

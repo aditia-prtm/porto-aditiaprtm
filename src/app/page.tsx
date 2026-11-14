@@ -12,21 +12,24 @@ export default function Home() {
       {/* Global Editorial Navbar */}
       <Navbar />
 
-      <main className="relative min-h-screen bg-transparent">
+      <main className="relative min-h-screen bg-[#09090b]">
         {/* 00 / Hero Section with animated WebGL satin background */}
         <Hero />
 
-        {/* 01 / Selected Work Section */}
-        <Work />
+        {/* 01-04 / 100% Solid Opaque Content Layer that scrolls over Hero */}
+        <div className="relative z-10 w-full bg-[#09090b]">
+          {/* 01 / Selected Work Section */}
+          <Work />
 
-        {/* 02 / About & Experience Section */}
-        <About />
+          {/* 02 / About & Experience Section */}
+          <About />
 
-        {/* 03 / Services & Capabilities Section */}
-        <Services />
+          {/* 03 / Services & Capabilities Section */}
+          <Services />
 
-        {/* 04 / Contact & Inquiry Section */}
-        <Contact />
+          {/* 04 / Contact & Inquiry Section */}
+          <Contact />
+        </div>
       </main>
 
       {/* Global Editorial Footer */}
@@ -34,4 +37,3 @@ export default function Home() {
     </>
   );
 }
-
