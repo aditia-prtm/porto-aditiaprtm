@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { spaceGrotesk } from "@/lib/fonts";
 import { portfolio } from "@/data/portfolio";
+import { SmoothScroll } from "@/components/providers/SmoothScroll";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -44,7 +46,7 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} h-full antialiased dark`}
     >
       <body className="min-h-full bg-[#09090b] text-[#ededed] font-sans overflow-x-hidden selection:bg-white selection:text-black">
-        {children}
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );
