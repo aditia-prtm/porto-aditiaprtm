@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import { HeroBackground } from "./HeroBackground";
 import { Hero3DObject } from "./Hero3DObject";
@@ -12,22 +12,53 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 export function Hero() {
   const { hero } = portfolio;
   const prefersReducedMotion = usePrefersReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+
+  // Parallax scroll tracking: tracks hero scrolling out of view as Work overlays it
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  // Parallax effects: hero recedes gracefully into depth as Work slides over it
+  const parallaxScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  const parallaxOpacity = useTransform(scrollYProgress, [0, 0.75, 0.98], [1, 0.75, 0]);
+  const parallaxY = useTransform(scrollYProgress, [0, 1], ["0%", "8%"]);
+
+  // Completely hide hero once covered so it cannot bleed through any subsequent sections
+  const heroVisibility = useTransform(scrollYProgress, (pos) => (pos >= 0.98 ? "hidden" : "visible"));
 
   return (
-    <section
+    <motion.section
+      ref={heroRef}
+      id="hero"
       aria-label="Hero Section"
-      className="relative min-h-[100dvh] w-full max-w-[100vw] flex flex-col justify-between overflow-x-hidden text-white select-none px-6 sm:px-12 md:px-16 lg:px-20 py-8 sm:py-12 bg-transparent box-border"
+      style={{
+        visibility: prefersReducedMotion ? undefined : heroVisibility,
+      }}
+      className="sticky top-0 z-0 h-[100dvh] w-full flex flex-col justify-between overflow-hidden text-white select-none px-6 sm:px-12 md:px-16 lg:px-20 py-8 sm:py-12 bg-transparent box-border"
     >
       {/* Background WebGL / Fallback Canvas */}
       <HeroBackground />
 
       {/* Spacer for Top Navbar */}
-      <div className="h-16 w-full" aria-hidden="true" />
+      <div className="h-16 w-full shrink-0" aria-hidden="true" />
 
-      {/* Main Content Area: 2-Column Responsive Layout */}
-      <div className="relative z-10 my-auto pt-8 sm:pt-14 pb-8 sm:pb-12 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      {/* Main Content Area: with Parallax Depth Wrapper */}
+      <motion.div
+        style={
+          prefersReducedMotion
+            ? undefined
+            : {
+                scale: parallaxScale,
+                opacity: parallaxOpacity,
+                y: parallaxY,
+              }
+        }
+        className="relative z-10 my-auto pt-4 sm:pt-8 pb-6 sm:pb-10 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-center"
+      >
         {/* Left Column: Heading, Bio, CTAs */}
-        <div className="lg:col-span-7 flex flex-col justify-center">
+        <div className="w-full lg:col-span-7 flex flex-col justify-center">
           {/* Editorial Headline */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.05] mb-6 sm:mb-8 text-balance">
             <motion.span
@@ -97,17 +128,17 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Right Column: 3D Interactive Object with Graceful Scale-In */}
+        {/* Right Column: 3D Interactive Object (Hidden on Mobile, Displayed on Desktop LG+) */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.88, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 1.15, delay: 0.35, ease: STUDIO_EASE }}
-          className="lg:col-span-5 flex items-center justify-center w-full h-[320px] sm:h-[380px] lg:h-[450px]"
+          className="hidden lg:flex lg:col-span-5 items-center justify-center w-full h-[380px] lg:h-[450px]"
         >
           <Hero3DObject />
         </motion.div>
-      </div>
-    </section>
+      </motion.div>
+    </motion.section>
   );
 }
 

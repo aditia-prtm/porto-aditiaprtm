@@ -45,7 +45,7 @@ export default function RootLayout({
       lang="en"
       className={`${spaceGrotesk.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full bg-[#09090b] text-[#ededed] font-sans overflow-x-hidden selection:bg-white selection:text-black">
+      <body className="min-h-full bg-[#09090b] text-[#ededed] font-sans overflow-x-clip selection:bg-white selection:text-black">
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

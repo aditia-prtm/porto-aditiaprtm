@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useRef } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import { ProjectCard } from "./ProjectCard";
 import { Container } from "@/components/ui/Container";
@@ -9,6 +9,17 @@ import { TextReveal, FadeUp, STUDIO_EASE } from "@/components/ui/Motion";
 
 export function Work() {
   const [activeFilter, setActiveFilter] = useState<string>("All");
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Dynamic shadow trigger: only appears when the user actually begins scrolling down over Hero
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "start start"],
+  });
+
+  // At top of page (scrollYProgress = 0), shadow opacity is 0 (completely invisible).
+  // As the user scrolls, it fades in smoothly to blend the top edge over the hero.
+  const shadowOpacity = useTransform(scrollYProgress, [0, 0.12], [0, 1]);
 
   const categories = React.useMemo(() => {
     const set = new Set(portfolio.projects.map((p) => p.category));
@@ -22,12 +33,20 @@ export function Work() {
 
   return (
     <section
+      ref={sectionRef}
       id="work"
-      className="relative z-10 w-full min-h-screen py-24 sm:py-32 bg-zinc-950/90 backdrop-blur-xl border-t border-white/10 text-white"
+      className="relative z-10 w-full min-h-screen py-24 sm:py-32 bg-[#09090b] text-white"
     >
-      {/* Subtle top gradient glow */}
+      {/* 1. Dynamic upward shadow: completely 0% opacity when resting on Hero, fades in during scroll */}
+      <motion.div
+        style={{ opacity: shadowOpacity }}
+        className="pointer-events-none absolute -top-16 sm:-top-24 inset-x-0 h-16 sm:h-24 bg-gradient-to-t from-[#09090b] via-[#09090b]/70 to-transparent"
+        aria-hidden="true"
+      />
+
+      {/* 2. Soft subtle downward blend inside the top of Work */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/[0.04] to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 sm:h-24 bg-gradient-to-b from-[#09090b] to-transparent"
         aria-hidden="true"
       />
 
