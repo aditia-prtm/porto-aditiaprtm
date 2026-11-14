@@ -1,5 +1,6 @@
 import React from "react";
 import { portfolio } from "@/data/portfolio";
+import { FadeUp } from "@/components/ui/Motion";
 
 export function Timeline() {
   const { experience } = portfolio;
@@ -7,7 +8,11 @@ export function Timeline() {
   return (
     <div className="relative border-l border-white/10 pl-6 sm:pl-8 space-y-12">
       {experience.map((item, index) => (
-        <div key={`${item.company}-${index}`} className="relative group">
+        <FadeUp
+          key={`${item.company}-${index}`}
+          delay={index * 0.12}
+          className="relative group"
+        >
           {/* Timeline node marker */}
           <div
             className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-zinc-950 border-2 border-zinc-500 group-hover:border-white group-hover:bg-white transition-colors"
@@ -44,9 +49,10 @@ export function Timeline() {
               </li>
             ))}
           </ul>
-        </div>
+        </FadeUp>
       ))}
     </div>
   );
 }
 
+export default Timeline;

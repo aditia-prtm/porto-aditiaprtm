@@ -1,15 +1,16 @@
 import React from "react";
 import { portfolio } from "@/data/portfolio";
+import { StaggerGroup, StaggerItem } from "@/components/ui/Motion";
 
 export function Skills() {
   const { skills } = portfolio;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+    <StaggerGroup stagger={0.1} className="grid grid-cols-1 sm:grid-cols-2 gap-8">
       {skills.map((group) => (
-        <div
+        <StaggerItem
           key={group.category}
-          className="rounded-xl border border-white/10 bg-zinc-900/30 p-6 space-y-4"
+          className="rounded-xl border border-white/10 bg-zinc-900/30 p-6 space-y-4 hover:border-white/20 transition-colors"
         >
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <h4 className="text-sm font-semibold text-white tracking-tight">
@@ -30,9 +31,10 @@ export function Skills() {
               </span>
             ))}
           </div>
-        </div>
+        </StaggerItem>
       ))}
-    </div>
+    </StaggerGroup>
   );
 }
 
+export default Skills;

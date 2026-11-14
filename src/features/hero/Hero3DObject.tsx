@@ -25,8 +25,8 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     const height = container.clientHeight || 360;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 0, 7.5);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    camera.position.set(0, 0, 7.2);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -46,118 +46,224 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     canvas.style.cursor = "grab";
     container.appendChild(canvas);
 
-    // --- 2. Monochromatic Lighting Rig (Matches Neutral Graphite & Silver Background) ---
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.95);
-    scene.add(ambientLight);
+    // --- 2. Custom Grain Shaders (Matches Background Noise & Texture 1:1) ---
+    // Vertex Shader
+    const vertexShader = /* glsl */ `
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec3 vWorldPosition;
+      varying vec2 vUv;
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 4.2);
-    keyLight.position.set(5, 6, 6);
-    scene.add(keyLight);
+      void main() {
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+        vWorldPosition = worldPosition.xyz;
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vViewPosition = -mvPosition.xyz;
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `;
 
-    // Silver / Platinum Rim Light 1 (Matches fluid light crests)
-    const rimLightSilver = new THREE.PointLight(0xf4f4f5, 3.8, 15);
-    rimLightSilver.position.set(-4, 3, -2);
-    scene.add(rimLightSilver);
+    // Fragment Shader for Main Core (Smoky satin gradient + screen-space analog grain)
+    const grainCoreFragmentShader = /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uLightPosition;
+      uniform float uGrainIntensity;
 
-    // Graphite / Platinum Rim Light 2
-    const rimLightGraphite = new THREE.PointLight(0xa1a1aa, 2.8, 15);
-    rimLightGraphite.position.set(4, -4, -2);
-    scene.add(rimLightGraphite);
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec3 vWorldPosition;
+      varying vec2 vUv;
 
-    // Subtle Core Fill Light
-    const coreFillLight = new THREE.PointLight(0xffffff, 2.0, 10);
-    coreFillLight.position.set(0, -2, 4);
-    scene.add(coreFillLight);
+      // Pseudo-random hash matching the hero noise algorithm
+      float hash(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
 
-    // --- 3. 3D Core Hierarchy (Scaled & Proportioned) ---
+      void main() {
+        // Compute flat face normal for crisp faceted geometry
+        vec3 fdx = dFdx(vWorldPosition);
+        vec3 fdy = dFdy(vWorldPosition);
+        vec3 faceNormal = normalize(cross(fdx, fdy));
+
+        // Blend between smooth normal and face normal for a tactile crystalline look
+        vec3 normal = normalize(mix(vNormal, faceNormal, 0.72));
+        vec3 viewDir = normalize(vViewPosition);
+
+        // Lighting vectors
+        vec3 lightDir = normalize(uLightPosition - vWorldPosition);
+        vec3 halfVector = normalize(lightDir + viewDir);
+
+        // Diffuse & Specular (velvety soft roll-off)
+        float NdotL = max(dot(normal, lightDir), 0.0);
+        float diffuse = smoothstep(-0.15, 0.85, NdotL);
+
+        float NdotH = max(dot(normal, halfVector), 0.0);
+        float specular = pow(NdotH, 28.0) * 1.1;
+
+        // Rim / Fresnel lighting (echoes the silvery crests of the background smoke)
+        float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.2);
+
+        // Color palette directly sampled from hero background:
+        vec3 cBase = vec3(0.04, 0.04, 0.045);        // #0a0a0b deep neutral black
+        vec3 cMid = vec3(0.18, 0.18, 0.20);          // #2e2e33 neutral graphite
+        vec3 cSilver = vec3(0.55, 0.55, 0.58);       // #8c8c94 soft silver smoke
+        vec3 cHighlight = vec3(0.96, 0.96, 0.98);    // #f5f5f7 luminous crest
+
+        // Base shading
+        vec3 color = mix(cBase, cMid, diffuse * 0.75 + 0.12);
+        color = mix(color, cSilver, fresnel * 0.55);
+        color += cHighlight * specular;
+
+        // --- VISIBLE ANALOG FILM GRAIN TEXTURE ---
+        // Stippled noise in screen coordinates with subtle temporal jitter
+        float timeJitter = floor(uTime * 14.0) * 0.05;
+        vec2 grainCoord = gl_FragCoord.xy + vec2(
+          sin(timeJitter * 13.0) * 45.0,
+          cos(timeJitter * 17.0) * 45.0
+        );
+        float n = hash(grainCoord);
+        float grain = (n - 0.5) * uGrainIntensity;
+
+        // Modulate grain by brightness (more pronounced in mid-tones, like real film/smoke texture)
+        float lum = dot(color, vec3(0.299, 0.587, 0.114));
+        float grainMask = smoothstep(0.01, 0.35, lum) * (1.0 - smoothstep(0.75, 1.0, lum));
+        color += vec3(grain * (0.7 + 0.5 * grainMask));
+
+        gl_FragColor = vec4(clamp(color, 0.0, 1.0), 0.98);
+      }
+    `;
+
+    // Fragment Shader for Rings (Brushed titanium with grain)
+    const grainRingFragmentShader = /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uLightPosition;
+      uniform float uGrainIntensity;
+
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec3 vWorldPosition;
+
+      float hash(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      void main() {
+        vec3 normal = normalize(vNormal);
+        vec3 viewDir = normalize(vViewPosition);
+        vec3 lightDir = normalize(uLightPosition - vWorldPosition);
+        vec3 halfVector = normalize(lightDir + viewDir);
+
+        float NdotL = max(dot(normal, lightDir), 0.0);
+        float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.0);
+        float NdotH = max(dot(normal, halfVector), 0.0);
+        float specular = pow(NdotH, 20.0) * 0.8;
+
+        vec3 color = mix(vec3(0.08, 0.08, 0.09), vec3(0.50, 0.50, 0.52), NdotL * 0.6 + fresnel * 0.4);
+        color += vec3(0.95) * specular;
+
+        float timeJitter = floor(uTime * 14.0) * 0.05;
+        vec2 grainCoord = gl_FragCoord.xy + vec2(
+          sin(timeJitter * 11.0) * 40.0,
+          cos(timeJitter * 19.0) * 40.0
+        );
+        float grain = (hash(grainCoord) - 0.5) * uGrainIntensity;
+        color += vec3(grain);
+
+        gl_FragColor = vec4(clamp(color, 0.0, 1.0), 0.85);
+      }
+    `;
+
+    // --- 3. 3D Hierarchy ---
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // A. Outer Geometric Icosahedron Shell (Smoky Dark Glass / Chrome Specular Facets)
-    const outerGeometry = new THREE.IcosahedronGeometry(1.35, 1);
-    const outerMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x141416,
-      roughness: 0.08,
-      metalness: 0.15,
-      transmission: 0.88,
-      ior: 1.55,
-      thickness: 1.3,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
-      specularIntensity: 1.0,
-      specularColor: 0xffffff,
-      transparent: true,
-      opacity: 0.88,
-      flatShading: true,
-    });
-    const outerMesh = new THREE.Mesh(outerGeometry, outerMaterial);
-    rootGroup.add(outerMesh);
+    // Uniforms
+    const coreUniforms = {
+      uTime: { value: 0 },
+      uLightPosition: { value: new THREE.Vector3(4, 5, 5) },
+      uGrainIntensity: { value: 0.17 }, // Prominent, tangible grain
+    };
 
-    // B. Outer Crystalline Wireframe Cage (Crisp Platinum Silver)
-    const wireframeGeo = new THREE.WireframeGeometry(outerGeometry);
+    const ringUniforms = {
+      uTime: { value: 0 },
+      uLightPosition: { value: new THREE.Vector3(4, 5, 5) },
+      uGrainIntensity: { value: 0.14 },
+    };
+
+    // A. Main Faceted Crystal Core with Grain Shader
+    const coreGeometry = new THREE.IcosahedronGeometry(1.35, 1);
+    const coreMaterial = new THREE.ShaderMaterial({
+      uniforms: coreUniforms,
+      vertexShader,
+      fragmentShader: grainCoreFragmentShader,
+      transparent: true,
+    });
+    const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
+    rootGroup.add(coreMesh);
+
+    // B. Crisp Silver Wireframe Lines
+    const wireframeGeo = new THREE.WireframeGeometry(coreGeometry);
     const wireframeMat = new THREE.LineBasicMaterial({
       color: 0xd4d4d8,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.25,
       linewidth: 1,
     });
     const wireframeLines = new THREE.LineSegments(wireframeGeo, wireframeMat);
     rootGroup.add(wireframeLines);
 
-    // C. Inner Monochromatic Core (High-tech Obsidian Octahedron)
-    const innerGeometry = new THREE.OctahedronGeometry(0.68, 0);
+    // C. Inner Mini Core (Subtle glowing node)
+    const innerGeometry = new THREE.OctahedronGeometry(0.65, 0);
     const innerMaterial = new THREE.MeshStandardMaterial({
       color: 0x09090b,
-      emissive: 0x3f3f46,
-      emissiveIntensity: 0.5,
-      roughness: 0.2,
-      metalness: 0.92,
+      emissive: 0x52525b,
+      emissiveIntensity: 0.4,
+      roughness: 0.25,
+      metalness: 0.9,
       flatShading: true,
     });
     const innerMesh = new THREE.Mesh(innerGeometry, innerMaterial);
     rootGroup.add(innerMesh);
 
-    // Inner Core Wireframe
     const innerWireframeGeo = new THREE.WireframeGeometry(innerGeometry);
     const innerWireframeMat = new THREE.LineBasicMaterial({
       color: 0xe4e4e7,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.45,
     });
     const innerWireframeLines = new THREE.LineSegments(innerWireframeGeo, innerWireframeMat);
     innerMesh.add(innerWireframeLines);
 
-    // D. Orbital Gyroscope Rings (Brushed Titanium & Silver)
+    // D. Orbital Gyroscope Rings with Grain Shader
     const ringGroup = new THREE.Group();
     rootGroup.add(ringGroup);
 
-    const ringGeometry1 = new THREE.TorusGeometry(1.85, 0.012, 16, 120);
-    const ringMaterial1 = new THREE.MeshStandardMaterial({
-      color: 0xa1a1aa,
-      emissive: 0x27272a,
-      emissiveIntensity: 0.2,
-      metalness: 0.95,
-      roughness: 0.15,
+    const ringMaterial = new THREE.ShaderMaterial({
+      uniforms: ringUniforms,
+      vertexShader,
+      fragmentShader: grainRingFragmentShader,
+      transparent: true,
     });
-    const ring1 = new THREE.Mesh(ringGeometry1, ringMaterial1);
+
+    const ringGeo1 = new THREE.TorusGeometry(1.85, 0.014, 16, 120);
+    const ring1 = new THREE.Mesh(ringGeo1, ringMaterial);
     ring1.rotation.x = Math.PI / 3;
     ringGroup.add(ring1);
 
-    const ringGeometry2 = new THREE.TorusGeometry(2.05, 0.01, 16, 120);
-    const ringMaterial2 = new THREE.MeshStandardMaterial({
-      color: 0x71717a,
-      emissive: 0x18181b,
-      emissiveIntensity: 0.15,
-      metalness: 0.95,
-      roughness: 0.22,
-    });
-    const ring2 = new THREE.Mesh(ringGeometry2, ringMaterial2);
+    const ringGeo2 = new THREE.TorusGeometry(2.08, 0.012, 16, 120);
+    const ring2 = new THREE.Mesh(ringGeo2, ringMaterial);
     ring2.rotation.y = Math.PI / 4;
     ring2.rotation.x = -Math.PI / 5;
     ringGroup.add(ring2);
 
-    // E. Floating Cloud of Silver Starlight Particles
-    const particleCount = 70;
+    // E. Floating Stardust Particles
+    const particleCount = 60;
     const particlePositions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
       const radius = 1.7 + Math.random() * 0.9;
@@ -173,40 +279,13 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     particleGeo.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
     const particleMat = new THREE.PointsMaterial({
       color: 0xf4f4f5,
-      size: 0.035,
+      size: 0.032,
       transparent: true,
-      opacity: 0.6,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
     });
     const particlePoints = new THREE.Points(particleGeo, particleMat);
     rootGroup.add(particlePoints);
-
-    // F. Realistic Soft Contact Shadow (Floats directly beneath the core in 3D space)
-    const shadowCanvas = document.createElement("canvas");
-    shadowCanvas.width = 128;
-    shadowCanvas.height = 128;
-    const shadowCtx = shadowCanvas.getContext("2d");
-    if (shadowCtx) {
-      const gradient = shadowCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
-      gradient.addColorStop(0, "rgba(0, 0, 0, 0.85)");
-      gradient.addColorStop(0.35, "rgba(0, 0, 0, 0.45)");
-      gradient.addColorStop(0.7, "rgba(0, 0, 0, 0.12)");
-      gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
-      shadowCtx.fillStyle = gradient;
-      shadowCtx.fillRect(0, 0, 128, 128);
-    }
-    const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
-    const shadowGeo = new THREE.PlaneGeometry(3.8, 3.8);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: shadowTexture,
-      transparent: true,
-      opacity: 0.65,
-      depthWrite: false,
-    });
-    const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
-    shadowMesh.rotation.x = -Math.PI / 2;
-    shadowMesh.position.y = -2.15;
-    scene.add(shadowMesh);
 
     // --- 4. Interactive Cursor / Drag State ---
     let targetRotationX = 0;
@@ -238,13 +317,12 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
         previousMouseX = clientX;
         previousMouseY = clientY;
       } else {
-        // Parallax cursor tracking
         const rect = container.getBoundingClientRect();
         const normX = ((clientX - rect.left) / rect.width) * 2 - 1;
         const normY = -(((clientY - rect.top) / rect.height) * 2 - 1);
 
-        targetRotationY = normX * 0.45;
-        targetRotationX = -normY * 0.35;
+        targetRotationY = normX * 0.42;
+        targetRotationX = -normY * 0.32;
       }
     };
 
@@ -289,31 +367,26 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
       const delta = clock.getDelta();
       const elapsedTime = clock.getElapsedTime();
 
-      // Motion-safe rotations
+      // Update shader uniforms
+      coreUniforms.uTime.value = elapsedTime;
+      ringUniforms.uTime.value = elapsedTime;
+
       if (!prefersReducedMotion) {
         // Idle gentle rotation
-        outerMesh.rotation.y += delta * 0.22;
-        outerMesh.rotation.x += delta * 0.12;
-        wireframeLines.rotation.copy(outerMesh.rotation);
+        coreMesh.rotation.y += delta * 0.2;
+        coreMesh.rotation.x += delta * 0.1;
+        wireframeLines.rotation.copy(coreMesh.rotation);
 
-        // Counter-rotation of inner core
-        innerMesh.rotation.y -= delta * 0.45;
-        innerMesh.rotation.z += delta * 0.25;
+        innerMesh.rotation.y -= delta * 0.4;
+        innerMesh.rotation.z += delta * 0.22;
 
-        // Gyro rings rotation
-        ring1.rotation.z += delta * 0.3;
-        ring2.rotation.x += delta * 0.25;
+        ring1.rotation.z += delta * 0.28;
+        ring2.rotation.x += delta * 0.22;
 
-        // Particle cloud gentle sway
-        particlePoints.rotation.y += delta * 0.08;
+        particlePoints.rotation.y += delta * 0.06;
 
-        // Subtle floating levitation
-        rootGroup.position.y = Math.sin(elapsedTime * 1.5) * 0.1;
-
-        // Dynamic contact shadow responds to height
-        const levitationY = rootGroup.position.y;
-        shadowMesh.scale.set(1 - levitationY * 0.3, 1 - levitationY * 0.3, 1);
-        shadowMat.opacity = Math.max(0.35, 0.65 - levitationY * 0.3);
+        // Floating levitation
+        rootGroup.position.y = Math.sin(elapsedTime * 1.4) * 0.1;
       }
 
       // Smooth damping towards cursor target
@@ -325,7 +398,7 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
 
     animate();
 
-    // --- 7. Cleanup on Unmount ---
+    // --- 7. Cleanup ---
     return () => {
       cancelAnimationFrame(animationFrameId);
       observer.disconnect();
@@ -338,24 +411,19 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
       window.removeEventListener("touchend", handlePointerUp);
       window.removeEventListener("resize", handleResize);
 
-      // Dispose Geometries & Materials
-      outerGeometry.dispose();
-      outerMaterial.dispose();
+      coreGeometry.dispose();
+      coreMaterial.dispose();
       wireframeGeo.dispose();
       wireframeMat.dispose();
       innerGeometry.dispose();
       innerMaterial.dispose();
       innerWireframeGeo.dispose();
       innerWireframeMat.dispose();
-      ringGeometry1.dispose();
-      ringMaterial1.dispose();
-      ringGeometry2.dispose();
-      ringMaterial2.dispose();
+      ringGeo1.dispose();
+      ringGeo2.dispose();
+      ringMaterial.dispose();
       particleGeo.dispose();
       particleMat.dispose();
-      shadowGeo.dispose();
-      shadowMat.dispose();
-      shadowTexture.dispose();
       renderer.dispose();
 
       if (container.contains(canvas)) {
@@ -370,18 +438,10 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={`relative w-full h-full flex items-center justify-center select-none ${className}`}
-      aria-label="Interactive 3D Algorithmic Core"
+      aria-label="Interactive 3D Textured Core"
       role="img"
     >
-      {/* 1. Grounding Contact Shadow (Deep ambient shadow anchoring the floating object) */}
-      <div
-        className={`absolute bottom-6 sm:bottom-8 w-44 sm:w-56 h-8 sm:h-10 rounded-full bg-black/85 blur-xl pointer-events-none transition-all duration-700 ${
-          isHovered ? "opacity-95 scale-110" : "opacity-75 scale-100"
-        }`}
-        aria-hidden="true"
-      />
-
-      {/* 2. Soft Backlit Halo (Matches the silvery crests of the background smoke) */}
+      {/* 1. Soft Smoky Backlit Halo */}
       <div
         className={`absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-tr from-white/[0.08] via-zinc-400/[0.03] to-transparent blur-3xl pointer-events-none transition-all duration-700 ${
           isHovered ? "opacity-100 scale-105" : "opacity-50 scale-100"
@@ -389,9 +449,9 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
         aria-hidden="true"
       />
 
-      {/* 3. Subtle Refractive Caustic Glow (Light passing through crystalline glass onto backdrop) */}
+      {/* 2. Subtle Caustic Glow */}
       <div
-        className="absolute w-32 h-32 rounded-full bg-white/[0.035] blur-2xl pointer-events-none mix-blend-screen"
+        className="absolute w-36 h-36 rounded-full bg-white/[0.04] blur-2xl pointer-events-none mix-blend-screen"
         aria-hidden="true"
       />
     </div>

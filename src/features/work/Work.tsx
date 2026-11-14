@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import { ProjectCard } from "./ProjectCard";
 import { Container } from "@/components/ui/Container";
+import { TextReveal, FadeUp, STUDIO_EASE } from "@/components/ui/Motion";
 
 export function Work() {
   const [activeFilter, setActiveFilter] = useState<string>("All");
@@ -33,25 +35,25 @@ export function Work() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>
-            <div className="flex items-center gap-3 mb-4">
+            <FadeUp delay={0.05} className="flex items-center gap-3 mb-4">
               <span className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
                 01 / Selected Work
               </span>
               <span className="w-8 h-px bg-white/30" />
-            </div>
+            </FadeUp>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
-              Crafted digital interfaces <br className="hidden sm:inline" />
-              &amp; creative systems.
+              <TextReveal delay={0.1} className="block">Crafted digital interfaces</TextReveal>
+              <TextReveal delay={0.2} className="block">&amp; creative systems.</TextReveal>
             </h2>
           </div>
 
-          <p className="max-w-md text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
+          <FadeUp delay={0.25} className="max-w-md text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
             A curated index of production applications, event platforms, and web engineering projects with an emphasis on craftsmanship, reliability, and smooth user experiences.
-          </p>
+          </FadeUp>
         </div>
 
         {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 mb-12 border-b border-white/10 pb-6">
+        <FadeUp delay={0.3} className="flex flex-wrap items-center gap-2 mb-12 border-b border-white/10 pb-6">
           {categories.map((category) => {
             const isActive = activeFilter === category;
             return (
@@ -69,22 +71,32 @@ export function Work() {
               </button>
             );
           })}
-        </div>
+        </FadeUp>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-          {filteredProjects.map((project, idx) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={idx}
-            />
-          ))}
-        </div>
+        {/* Projects Grid with AnimatePresence */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, idx) => (
+              <motion.div
+                key={project.id}
+                layout
+                initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 16 }}
+                transition={{ duration: 0.4, ease: STUDIO_EASE }}
+                className="h-full"
+              >
+                <ProjectCard
+                  project={project}
+                  index={idx}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </Container>
     </section>
   );
 }
 
 export default Work;
-
