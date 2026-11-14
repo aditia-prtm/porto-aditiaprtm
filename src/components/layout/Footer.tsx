@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { FiArrowUpRight, FiArrowUp } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { FadeUp } from "@/components/ui/Motion";
@@ -95,20 +96,10 @@ export function Footer() {
                       <span className="text-zinc-400 text-xs font-mono">
                         {social.handle}
                       </span>
-                      <svg
-                        className="w-3 h-3 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
+                      <FiArrowUpRight
+                        className="w-3.5 h-3.5 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                         aria-hidden="true"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M7 17L17 7M17 7H9M17 7V15"
-                        />
-                      </svg>
+                      />
                     </a>
                   </li>
                 ))}
@@ -130,20 +121,10 @@ export function Footer() {
             aria-label="Scroll to top of page"
           >
             <span>Back to top</span>
-            <svg
+            <FiArrowUp
               className="w-3.5 h-3.5 transition-transform group-hover:-translate-y-0.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
               aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M5 10l7-7m0 0l7 7m-7-7v18"
-              />
-            </svg>
+            />
           </button>
         </div>
       </Container>

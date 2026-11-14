@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLenis } from "lenis/react";
+import { FiX, FiMenu } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -181,12 +182,11 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden flex flex-col items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer hover:bg-white/10 transition-colors"
+            className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer hover:bg-white/10 transition-colors"
             aria-expanded={mobileMenuOpen}
             aria-label="Open navigation menu"
           >
-            <span className="w-4 h-0.5 bg-white -translate-y-0.5 transition-transform" />
-            <span className="w-4 h-0.5 bg-white translate-y-0.5 transition-transform" />
+            <FiMenu className="w-5 h-5 text-white" aria-hidden="true" />
           </button>
         </div>
       </motion.header>
@@ -224,18 +224,7 @@ export function Navbar() {
                 className="flex items-center justify-center w-11 h-11 -mr-2 text-white hover:text-zinc-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
                 aria-label="Close navigation menu"
               >
-                <svg
-                  className="w-8 h-8"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
+                <FiX className="w-8 h-8" />
               </button>
             </div>
 

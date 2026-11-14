@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { FiCheck, FiCopy } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { ContactForm } from "./ContactForm";
@@ -67,40 +68,12 @@ export function Contact() {
                   >
                     {copied ? (
                       <>
-                        <svg
-                          className="w-3.5 h-3.5 text-emerald-400"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M5 13l4 4L19 7"
-                          />
-                        </svg>
+                        <FiCheck className="w-3.5 h-3.5 text-emerald-400" />
                         <span>Copied!</span>
                       </>
                     ) : (
                       <>
-                        <svg
-                          className="w-3.5 h-3.5 text-zinc-400"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          viewBox="0 0 24 24"
-                        >
-                          <rect
-                            x="9"
-                            y="9"
-                            width="13"
-                            height="13"
-                            rx="2"
-                            ry="2"
-                          />
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </svg>
+                        <FiCopy className="w-3.5 h-3.5 text-zinc-400" />
                         <span>Copy</span>
                       </>
                     )}
