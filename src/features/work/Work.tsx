@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import { ProjectCard } from "./ProjectCard";
 import { Container } from "@/components/ui/Container";
-import { TextReveal, FadeUp, StaggerGroup } from "@/components/ui/Motion";
+import { TextReveal, FadeUp, STUDIO_EASE } from "@/components/ui/Motion";
 
 export function Work() {
   const [activeFilter, setActiveFilter] = useState<string>("All");
@@ -72,20 +73,30 @@ export function Work() {
           })}
         </FadeUp>
 
-        {/* Projects Grid with Stagger */}
-        <StaggerGroup stagger={0.12} className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-          {filteredProjects.map((project, idx) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={idx}
-            />
-          ))}
-        </StaggerGroup>
+        {/* Projects Grid with AnimatePresence */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, idx) => (
+              <motion.div
+                key={project.id}
+                layout
+                initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 16 }}
+                transition={{ duration: 0.4, ease: STUDIO_EASE }}
+                className="h-full"
+              >
+                <ProjectCard
+                  project={project}
+                  index={idx}
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </Container>
     </section>
   );
 }
 
 export default Work;
-
