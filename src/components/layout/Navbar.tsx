@@ -7,6 +7,94 @@ import { portfolio } from "@/data/portfolio";
 import { STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
+const ROLL_DURATION = 0.55;
+const STAGGER = 0.035;
+
+/**
+ * Text Roll / Flip Hover link (Awwwards staple).
+ * When hovered, characters slide up and out while an identical set enters smoothly from the bottom.
+ */
+function RollingNavLink({
+  href,
+  label,
+  prefersReducedMotion,
+}: {
+  href: string;
+  label: string;
+  prefersReducedMotion: boolean;
+}) {
+  if (prefersReducedMotion) {
+    return (
+      <Link
+        href={href}
+        className="text-sm font-medium text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full px-2.5 py-1"
+      >
+        {label}
+      </Link>
+    );
+  }
+
+  return (
+    <motion.div
+      initial="initial"
+      whileHover="hover"
+      className="relative overflow-hidden text-sm font-medium select-none"
+    >
+      <Link
+        href={href}
+        className="block px-2.5 py-1 text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full"
+      >
+        <div className="relative overflow-hidden leading-tight">
+          {/* Top Line: Slides up on hover */}
+          <span className="flex">
+            {label.split("").map((char, i) => (
+              <motion.span
+                key={i}
+                variants={{
+                  initial: { y: 0 },
+                  hover: { y: "-100%" },
+                }}
+                transition={{
+                  duration: ROLL_DURATION,
+                  ease: STUDIO_EASE,
+                  delay: STAGGER * i,
+                }}
+                className="inline-block"
+              >
+                {char === " " ? "\u00A0" : char}
+              </motion.span>
+            ))}
+          </span>
+
+          {/* Bottom Line: Enters from bottom on hover */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 flex text-white font-medium"
+          >
+            {label.split("").map((char, i) => (
+              <motion.span
+                key={i}
+                variants={{
+                  initial: { y: "100%" },
+                  hover: { y: 0 },
+                }}
+                transition={{
+                  duration: ROLL_DURATION,
+                  ease: STUDIO_EASE,
+                  delay: STAGGER * i,
+                }}
+                className="inline-block"
+              >
+                {char === " " ? "\u00A0" : char}
+              </motion.span>
+            ))}
+          </span>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -31,19 +119,18 @@ export function Navbar() {
         </Link>
       </div>
 
-      {/* Centered Desktop Navigation */}
+      {/* Centered Desktop Navigation with Text Roll Effect */}
       <nav
         aria-label="Main Navigation"
-        className="hidden md:flex items-center gap-8 lg:gap-10 absolute left-1/2 -translate-x-1/2"
+        className="hidden md:flex items-center gap-5 lg:gap-8 absolute left-1/2 -translate-x-1/2"
       >
         {portfolio.navigation.map((item) => (
-          <Link
+          <RollingNavLink
             key={item.label}
             href={item.href}
-            className="text-sm font-medium text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full px-2 py-1"
-          >
-            {item.label}
-          </Link>
+            label={item.label}
+            prefersReducedMotion={prefersReducedMotion}
+          />
         ))}
       </nav>
 
@@ -69,7 +156,7 @@ export function Navbar() {
           />
           <span
             className={`w-4 h-0.5 bg-white transition-transform duration-200 ${
-              mobileMenuOpen ? "-rotate-45 -translate-y-0.5" : "translate-y-0.5"
+              mobileMenuOpen ? "-rotate-45" : "translate-y-0.5"
             }`}
           />
         </button>
@@ -104,3 +191,4 @@ export function Navbar() {
   );
 }
 
+export default Navbar;
