@@ -1,0 +1,222 @@
+"use client";
+
+import React from "react";
+import { motion, type HTMLMotionProps } from "framer-motion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+
+/**
+ * The signature Awwwards / Studio cubic bezier curve.
+ * Starts with high punchy velocity and glides to a stop like liquid silk.
+ */
+export const STUDIO_EASE = [0.16, 1, 0.3, 1] as const;
+
+export interface FadeUpProps extends HTMLMotionProps<"div"> {
+  delay?: number;
+  duration?: number;
+  distance?: number;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * Smooth upward glide with opacity fade, triggered when entering view.
+ */
+export function FadeUp({
+  delay = 0,
+  duration = 0.8,
+  distance = 24,
+  className = "",
+  children,
+  ...props
+}: FadeUpProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: distance }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{
+        duration,
+        delay,
+        ease: STUDIO_EASE,
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export interface TextRevealProps {
+  children: React.ReactNode;
+  delay?: number;
+  duration?: number;
+  className?: string;
+  as?: "h1" | "h2" | "h3" | "h4" | "p" | "div" | "span";
+}
+
+/**
+ * Editorial title reveal.
+ * Glides up with opacity smoothly without harsh overflow clipping that can cause bugs.
+ */
+export function TextReveal({
+  children,
+  delay = 0,
+  duration = 0.85,
+  className = "",
+}: TextRevealProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <span className={className}>{children}</span>;
+  }
+
+  return (
+    <motion.span
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{
+        duration,
+        delay,
+        ease: STUDIO_EASE,
+      }}
+      className={`inline-block ${className}`}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
+export interface StaggerGroupProps extends HTMLMotionProps<"div"> {
+  stagger?: number;
+  delay?: number;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * Orchestrates a cascade of children entering view.
+ */
+export function StaggerGroup({
+  stagger = 0.1,
+  delay = 0,
+  className = "",
+  children,
+  ...props
+}: StaggerGroupProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.05 }}
+      variants={{
+        hidden: {},
+        show: {
+          transition: {
+            staggerChildren: stagger,
+            delayChildren: delay,
+          },
+        },
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export interface StaggerItemProps extends HTMLMotionProps<"div"> {
+  distance?: number;
+  duration?: number;
+  className?: string;
+  children: React.ReactNode;
+}
+
+export function StaggerItem({
+  distance = 24,
+  duration = 0.75,
+  className = "",
+  children,
+  ...props
+}: StaggerItemProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, y: distance },
+        show: {
+          opacity: 1,
+          y: 0,
+          transition: {
+            duration,
+            ease: STUDIO_EASE,
+          },
+        },
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export interface ScaleRevealProps extends HTMLMotionProps<"div"> {
+  delay?: number;
+  duration?: number;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * Editorial card reveal with soft scale-up.
+ */
+export function ScaleReveal({
+  delay = 0,
+  duration = 0.85,
+  className = "",
+  children,
+  ...props
+}: ScaleRevealProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.96, y: 16 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{
+        duration,
+        delay,
+        ease: STUDIO_EASE,
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { ContactForm } from "./ContactForm";
+import { TextReveal, FadeUp, ScaleReveal } from "@/components/ui/Motion";
 
 export function Contact() {
   const { contact, socials } = portfolio;
@@ -24,14 +25,14 @@ export function Contact() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>
-            <div className="flex items-center gap-3 mb-4">
+            <FadeUp delay={0.05} className="flex items-center gap-3 mb-4">
               <span className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
                 04 / Get In Touch
               </span>
               <span className="w-8 h-px bg-white/30" />
-            </div>
+            </FadeUp>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
-              {contact.heading}
+              <TextReveal delay={0.1} className="block">{contact.heading}</TextReveal>
             </h2>
           </div>
         </div>
@@ -39,7 +40,7 @@ export function Contact() {
         {/* Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           {/* Left Column: Direct Info & Copy Pill */}
-          <div className="lg:col-span-5 space-y-8 flex flex-col justify-between">
+          <FadeUp delay={0.15} className="lg:col-span-5 space-y-8 flex flex-col justify-between">
             <div className="space-y-6">
               <p className="text-base sm:text-lg text-zinc-400 leading-relaxed">
                 {contact.description}
@@ -129,12 +130,12 @@ export function Contact() {
                 ))}
               </div>
             </div>
-          </div>
+          </FadeUp>
 
           {/* Right Column: Contact Form */}
-          <div className="lg:col-span-7">
+          <ScaleReveal delay={0.2} className="lg:col-span-7">
             <ContactForm />
-          </div>
+          </ScaleReveal>
         </div>
       </Container>
     </section>

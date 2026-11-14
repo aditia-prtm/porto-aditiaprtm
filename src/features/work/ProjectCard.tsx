@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import type { Project } from "@/types";
+import { StaggerItem } from "@/components/ui/Motion";
 
 export interface ProjectCardProps {
   project: Project;
@@ -109,14 +110,15 @@ function GraphicMockup({ type }: { type: Project["previewGraphic"] }) {
 
 export function ProjectCard({ project, index }: ProjectCardProps) {
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-white/10 bg-zinc-900/40 p-6 sm:p-8 hover:border-white/30 hover:bg-zinc-900/70 transition-all duration-300 shadow-lg hover:shadow-2xl">
-      {/* Corner index number */}
-      <div
-        className="absolute top-4 right-4 text-[10px] font-mono text-zinc-400 group-hover:text-zinc-300 transition-colors"
-        aria-hidden="true"
-      >
-        № 0{index + 1}
-      </div>
+    <StaggerItem className="h-full">
+      <article className="group relative flex flex-col h-full rounded-2xl border border-white/10 bg-zinc-900/40 p-6 sm:p-8 hover:border-white/30 hover:bg-zinc-900/70 transition-all duration-300 shadow-lg hover:shadow-2xl">
+        {/* Corner index number */}
+        <div
+          className="absolute top-4 right-4 text-[10px] font-mono text-zinc-400 group-hover:text-zinc-300 transition-colors"
+          aria-hidden="true"
+        >
+          № 0{index + 1}
+        </div>
 
       {/* Graphic / Image Preview */}
       <div className="relative w-full aspect-16/10 rounded-xl overflow-hidden border border-white/10 bg-gradient-to-b from-zinc-800/40 to-zinc-950/80 mb-6 group-hover:border-white/20 transition-colors">
@@ -238,6 +240,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         )}
       </div>
     </article>
+    </StaggerItem>
   );
 }
 

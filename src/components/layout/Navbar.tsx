@@ -2,13 +2,22 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
+import { STUDIO_EASE } from "@/components/ui/Motion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between pointer-events-auto">
+    <motion.header
+      initial={prefersReducedMotion ? false : { y: -24, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.85, ease: STUDIO_EASE }}
+      className="fixed top-0 left-0 right-0 z-50 w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between pointer-events-auto"
+    >
       {/* Monogram / Brand */}
       <div className="flex items-center">
         <Link
@@ -91,7 +100,7 @@ export function Navbar() {
           </div>
         </div>
       )}
-    </header>
+    </motion.header>
   );
 }
 

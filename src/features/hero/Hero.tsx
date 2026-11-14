@@ -1,18 +1,24 @@
+"use client";
+
 import React from "react";
+import { motion } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import { HeroBackground } from "./HeroBackground";
 import { Hero3DObject } from "./Hero3DObject";
 import { Button } from "@/components/ui/Button";
+import { STUDIO_EASE } from "@/components/ui/Motion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 export function Hero() {
   const { hero } = portfolio;
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <section
       aria-label="Hero Section"
       className="relative min-h-[100dvh] w-full max-w-[100vw] flex flex-col justify-between overflow-x-hidden text-white select-none px-6 sm:px-12 md:px-16 lg:px-20 py-8 sm:py-12 bg-transparent box-border"
     >
-      {/* Background WebGL / Fallback Canvas (Client Component island) */}
+      {/* Background WebGL / Fallback Canvas */}
       <HeroBackground />
 
       {/* Spacer for Top Navbar */}
@@ -22,28 +28,42 @@ export function Hero() {
       <div className="relative z-10 my-auto pt-8 sm:pt-14 pb-8 sm:pb-12 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Column: Heading, Bio, CTAs */}
         <div className="lg:col-span-7 flex flex-col justify-center">
-          {/* 2-line Heading with Stagger 2 */}
-          <h1
-            className="hero-fade-in text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.05] mb-6 sm:mb-8 text-balance"
-            style={{ animationDelay: "300ms" }}
-          >
-            <span>{hero.heading[0]}</span>
-            <br />
-            <span className="text-zinc-100">{hero.heading[1]}</span>
+          {/* Editorial Headline */}
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.05] mb-6 sm:mb-8 text-balance">
+            <motion.span
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.15, ease: STUDIO_EASE }}
+              className="block"
+            >
+              {hero.heading[0]}
+            </motion.span>
+            <motion.span
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.28, ease: STUDIO_EASE }}
+              className="block text-zinc-100"
+            >
+              {hero.heading[1]}
+            </motion.span>
           </h1>
 
-          {/* Bio Paragraph with Stagger 3 */}
-          <p
-            className="hero-fade-in text-base sm:text-lg md:text-xl text-white font-normal leading-relaxed max-w-xl mb-8 sm:mb-10 text-pretty"
-            style={{ animationDelay: "450ms" }}
+          {/* Bio Paragraph */}
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.42, ease: STUDIO_EASE }}
+            className="text-base sm:text-lg md:text-xl text-white font-normal leading-relaxed max-w-xl mb-8 sm:mb-10 text-pretty"
           >
             {hero.description}
-          </p>
+          </motion.p>
 
-          {/* Pill Action Buttons with Stagger 4 */}
-          <div
-            className="hero-fade-in flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto"
-            style={{ animationDelay: "600ms" }}
+          {/* Pill Action Buttons */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.54, ease: STUDIO_EASE }}
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto"
           >
             <Button
               href={hero.primaryCta.href}
@@ -74,16 +94,18 @@ export function Hero() {
                 &rarr;
               </span>
             </Button>
-          </div>
+          </motion.div>
         </div>
 
-        {/* Right Column: 3D Interactive Object */}
-        <div
-          className="hero-fade-in lg:col-span-5 flex items-center justify-center w-full h-[320px] sm:h-[380px] lg:h-[450px]"
-          style={{ animationDelay: "500ms" }}
+        {/* Right Column: 3D Interactive Object with Graceful Scale-In */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.88, y: 24 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 1.15, delay: 0.35, ease: STUDIO_EASE }}
+          className="lg:col-span-5 flex items-center justify-center w-full h-[320px] sm:h-[380px] lg:h-[450px]"
         >
           <Hero3DObject />
-        </div>
+        </motion.div>
       </div>
     </section>
   );
