@@ -10,6 +10,7 @@ export interface Profile {
   bio: string;
   email: string;
   availability: string;
+  resumeUrl?: string;
 }
 
 export interface Seo {
@@ -107,6 +108,7 @@ export interface AboutData {
     author?: string;
   };
   stats: Array<{ label: string; value: string }>;
+  resumeUrl?: string;
 }
 
 export interface Portfolio {

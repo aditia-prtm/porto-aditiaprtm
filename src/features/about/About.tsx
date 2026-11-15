@@ -1,12 +1,16 @@
 import React from "react";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
+import { Button } from "@/components/ui/Button";
+import { FiDownload } from "react-icons/fi";
 import { Skills } from "./Skills";
 import { ScrollytellingBio } from "./ScrollytellingBio";
 import { TextReveal, FadeUp, ScaleReveal } from "@/components/ui/Motion";
 
 export function About() {
   const { about } = portfolio;
+  const resumeLink = portfolio.profile.resumeUrl || about.resumeUrl;
+  const isExternal = resumeLink?.startsWith("http");
 
   return (
     <section
@@ -62,6 +66,22 @@ export function About() {
                   </div>
                 ))}
               </div>
+
+              {/* Resume Download Action */}
+              {resumeLink && (
+                <div className="pt-6 mt-6 border-t border-white/10">
+                  <Button
+                    href={resumeLink}
+                    external
+                    download={!isExternal}
+                    variant="primary"
+                    className="w-full gap-2 rounded-xl h-11 text-xs sm:text-sm font-semibold tracking-tight shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+                  >
+                    <FiDownload className="text-sm sm:text-base" />
+                    <span>Download Resume</span>
+                  </Button>
+                </div>
+              )}
             </ScaleReveal>
           </div>
         </div>

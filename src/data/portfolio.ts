@@ -8,6 +8,7 @@ export const portfolio: Portfolio = {
     bio: "Informatics Engineering student at Universitas Sriwijaya (UNSRI) crafting responsive web applications, interactive interfaces, and modern frontend solutions.",
     email: "mhdaditiapratama268@gmail.com",
     availability: "Available for select freelance & full-time roles",
+    resumeUrl: "https://drive.google.com/file/d/1J842grmhWYJZO-Dvr_2c-lr3bEbLRg1m/view?usp=sharing",
   },
 
   seo: {
@@ -59,6 +60,7 @@ export const portfolio: Portfolio = {
       { label: "EDUCATION", value: "Informatics (UNSRI)" },
       { label: "STACK", value: "Next.js & Supabase" },
     ],
+    resumeUrl: "https://drive.google.com/file/d/1J842grmhWYJZO-Dvr_2c-lr3bEbLRg1m/view?usp=sharing",
   },
 
   socials: [
