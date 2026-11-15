@@ -50,7 +50,7 @@ export function Work() {
         aria-hidden="true"
       />
 
-      <Container size="lg">
+      <Container size="xl">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>
@@ -67,7 +67,7 @@ export function Work() {
           </div>
 
           <FadeUp delay={0.25} className="max-w-md text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
-            A curated index of production applications, event platforms, and web engineering projects with an emphasis on craftsmanship, reliability, and smooth user experiences.
+            A curated index of production applications, event platforms, and web development projects with an emphasis on craftsmanship, reliability, and smooth user experiences.
           </FadeUp>
         </div>
 

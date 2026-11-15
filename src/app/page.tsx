@@ -3,7 +3,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/features/hero";
 import { Work } from "@/features/work";
 import { About } from "@/features/about";
-import { Services } from "@/features/services";
+import { Experience } from "@/features/experience";
 import { Contact } from "@/features/contact";
 
 export default function Home() {
@@ -21,11 +21,11 @@ export default function Home() {
           {/* 01 / Selected Work Section */}
           <Work />
 
-          {/* 02 / About & Experience Section */}
+          {/* 02 / About & Capabilities Section */}
           <About />
 
-          {/* 03 / Services & Capabilities Section */}
-          <Services />
+          {/* 03 / Experience & Journey Section */}
+          <Experience />
 
           {/* 04 / Contact & Inquiry Section */}
           <Contact />

@@ -109,7 +109,7 @@ export interface Portfolio {
   projects: Project[];
   skills: SkillCategory[];
   experience: Experience[];
-  services: Service[];
+  services?: Service[];
   contact: ContactData;
 }
 
