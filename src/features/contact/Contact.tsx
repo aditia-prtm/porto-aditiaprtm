@@ -22,7 +22,7 @@ export function Contact() {
       id="contact"
       className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] border-t border-white/10 text-white"
     >
-      <Container size="lg">
+      <Container size="xl">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>

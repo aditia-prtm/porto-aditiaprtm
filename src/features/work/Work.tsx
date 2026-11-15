@@ -50,7 +50,7 @@ export function Work() {
         aria-hidden="true"
       />
 
-      <Container size="lg">
+      <Container size="xl">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>

@@ -2,6 +2,7 @@ import React from "react";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { Skills } from "./Skills";
+import { ScrollytellingBio } from "./ScrollytellingBio";
 import { TextReveal, FadeUp, ScaleReveal } from "@/components/ui/Motion";
 
 export function About() {
@@ -12,7 +13,7 @@ export function About() {
       id="about"
       className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] border-t border-white/10 text-white"
     >
-      <Container size="lg">
+      <Container size="xl">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>
@@ -29,44 +30,40 @@ export function About() {
           </div>
         </div>
 
-        {/* Bio & Philosophy Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mb-20">
-          <div className="lg:col-span-7 space-y-6 text-base sm:text-lg text-zinc-300 font-normal leading-relaxed">
-            {about.paragraphs.map((p, idx) => (
-              <FadeUp
-                key={idx}
-                delay={0.15 + idx * 0.1}
-                className={idx === 0 ? "" : "text-zinc-400 text-sm sm:text-base"}
-              >
-                {p}
-              </FadeUp>
-            ))}
+        {/* Bio & Philosophy Grid with Continuous Top-to-Bottom Scrollytelling */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mb-20 items-start">
+          {/* Left Column: Continuous top-to-bottom word-by-word illuminating paragraphs */}
+          <div className="lg:col-span-7">
+            <ScrollytellingBio paragraphs={about.paragraphs} />
           </div>
 
-          <ScaleReveal
-            delay={0.2}
-            className="lg:col-span-5 flex flex-col justify-between p-6 sm:p-8 rounded-2xl border border-white/10 bg-zinc-900/30"
-          >
-            <div className="space-y-4">
-              <div className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
-                Core Philosophy
-              </div>
-              <blockquote className="text-lg font-medium text-white italic leading-snug">
-                &ldquo;{about.philosophy.quote}&rdquo;
-              </blockquote>
-            </div>
-
-            <div className="pt-6 border-t border-white/10 grid grid-cols-2 gap-4 text-xs font-mono">
-              {about.stats.map((stat) => (
-                <div key={stat.label}>
-                  <span className="text-zinc-400 block">{stat.label}</span>
-                  <span className="text-white text-base font-semibold">
-                    {stat.value}
-                  </span>
+          {/* Right Column: Sticky Core Philosophy Card */}
+          <div className="lg:col-span-5 lg:sticky lg:top-32">
+            <ScaleReveal
+              delay={0.2}
+              className="flex flex-col justify-between p-6 sm:p-8 rounded-2xl border border-white/10 bg-zinc-900/40 backdrop-blur-md shadow-2xl"
+            >
+              <div className="space-y-4">
+                <div className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
+                  Core Philosophy
                 </div>
-              ))}
-            </div>
-          </ScaleReveal>
+                <blockquote className="text-lg font-medium text-white italic leading-snug">
+                  &ldquo;{about.philosophy.quote}&rdquo;
+                </blockquote>
+              </div>
+
+              <div className="pt-6 mt-6 border-t border-white/10 grid grid-cols-2 gap-4 text-xs font-mono">
+                {about.stats.map((stat) => (
+                  <div key={stat.label}>
+                    <span className="text-zinc-400 block">{stat.label}</span>
+                    <span className="text-white text-base font-semibold">
+                      {stat.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </ScaleReveal>
+          </div>
         </div>
 
         {/* Skills & Technologies */}

@@ -35,7 +35,7 @@ export function Footer() {
 
   return (
     <footer className="relative z-10 w-full bg-zinc-950 border-t border-white/10 text-white py-16 sm:py-20">
-      <Container size="lg">
+      <Container size="xl">
         <FadeUp delay={0.1}>
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-white/10">
             {/* Col 1: Brand & Bio */}

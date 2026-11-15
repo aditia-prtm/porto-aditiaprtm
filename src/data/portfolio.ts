@@ -119,7 +119,7 @@ export const portfolio: Portfolio = {
   experience: [
     {
       company: "Himpunan Mahasiswa Informatika UNSRI",
-      role: "Information Technology Development Staff",
+      role: "IT Development Staff",
       period: "2026 — 2027",
       location: "Palembang",
       summary:
@@ -130,7 +130,7 @@ export const portfolio: Portfolio = {
       ],
     },
     {
-      company: "SRIFOTON",
+      company: "Sriwijaya Informatics Exhibition",
       role: "Web Developer",
       period: "2026",
       location: "Palembang",
