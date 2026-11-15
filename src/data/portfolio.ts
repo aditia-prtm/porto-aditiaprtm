@@ -38,9 +38,9 @@ export const portfolio: Portfolio = {
 
   hero: {
     label: "Frontend Developer, based in Palembang, Indonesia",
-    heading: ["I build products that", "feel effortless."],
+    heading: "Aditia Pratama",
     description:
-      "I'm Aditia Pratama, an Informatics Engineering student focused on frontend web development, aiming to explore Artificial Intelligence and Machine Learning.",
+      "I'm an Informatics Engineering  student who focused on frontend web development, aiming to explore Artificial Intelligence and Machine Learning.",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
   },
@@ -52,13 +52,13 @@ export const portfolio: Portfolio = {
       "Driven by continuous learning and community impact, I actively contribute to campus tech organizations and open-ended software initiatives—from national informatics competition platforms to campus civic reporting tools.",
     ],
     philosophy: {
-      quote: "Simplicity is not the absence of clutter, but the mastery of complexity.",
+      quote: "Don't be a know-it-all. Be a learn-it-all.",
     },
     stats: [
       { label: "FOCUS", value: "Frontend Development" },
       { label: "LOCATION", value: "Palembang, ID" },
-      { label: "EDUCATION", value: "Informatics (UNSRI)" },
-      { label: "STACK", value: "Next.js & Supabase" },
+      { label: "EDUCATION", value: "Informatics Engineering" },
+      { label: "PASSION", value: "AI & Machine Learning" },
     ],
     resumeUrl: "https://drive.google.com/file/d/1J842grmhWYJZO-Dvr_2c-lr3bEbLRg1m/view?usp=sharing",
   },

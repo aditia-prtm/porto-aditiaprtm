@@ -4,13 +4,21 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { FiX, FiMenu } from "react-icons/fi";
+import { FiX, FiMenu, FiGithub, FiLinkedin, FiInstagram, FiMail } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const ROLL_DURATION = 0.55;
 const STAGGER = 0.035;
+
+const SOCIAL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  github: FiGithub,
+  linkedin: FiLinkedin,
+  instagram: FiInstagram,
+  email: FiMail,
+  mail: FiMail,
+};
 
 // Easing for mobile full-screen curtain drop:
 // Fast descent through the top ~75%, then graceful deceleration over the bottom quarter
@@ -268,10 +276,10 @@ export function Navbar() {
               ))}
             </nav>
 
-            {/* Bottom Contact / Location Info */}
+            {/* Bottom Social Icons */}
             <div className="px-6 sm:px-12 pb-10 sm:pb-12 pt-6">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{
                   opacity: 1,
                   y: 0,
@@ -282,15 +290,30 @@ export function Navbar() {
                   },
                 }}
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                className="flex flex-col gap-1.5 text-sm sm:text-base font-mono text-zinc-400"
+                className="flex items-center justify-between"
               >
-                <a
-                  href={`mailto:${portfolio.profile.email}`}
-                  className="text-zinc-200 hover:text-white transition-colors"
-                >
-                  {portfolio.profile.email}
-                </a>
-                <span>{portfolio.profile.location}</span>
+                <div className="flex items-center gap-3 sm:gap-4">
+                  {portfolio.socials.map((social) => {
+                    const Icon = SOCIAL_ICONS[social.name.toLowerCase()] || FiMail;
+                    const isMail = social.url.startsWith("mailto:");
+                    return (
+                      <a
+                        key={social.name}
+                        href={social.url}
+                        target={isMail ? undefined : "_blank"}
+                        rel={isMail ? undefined : "noopener noreferrer"}
+                        aria-label={social.name}
+                        className="flex items-center justify-center w-11 h-11 rounded-full bg-white/5 border border-white/10 text-zinc-300 hover:text-white hover:bg-white/15 hover:border-white/30 active:scale-95 transition-all duration-200"
+                      >
+                        <Icon className="w-5 h-5" />
+                      </a>
+                    );
+                  })}
+                </div>
+
+                <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest hidden sm:block">
+                  {portfolio.profile.location}
+                </span>
               </motion.div>
             </div>
           </motion.div>
