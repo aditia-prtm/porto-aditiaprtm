@@ -52,13 +52,13 @@ export const portfolio: Portfolio = {
       "Driven by continuous learning and community impact, I actively contribute to campus tech organizations and open-ended software initiatives—from national informatics competition platforms to campus civic reporting tools.",
     ],
     philosophy: {
-      quote: "Simplicity is not the absence of clutter, but the mastery of complexity.",
+      quote: "Don't be a know-it-all. Be a learn-it-all.",
     },
     stats: [
       { label: "FOCUS", value: "Frontend Development" },
       { label: "LOCATION", value: "Palembang, ID" },
-      { label: "EDUCATION", value: "Informatics (UNSRI)" },
-      { label: "STACK", value: "Next.js & Supabase" },
+      { label: "EDUCATION", value: "Informatics Engineering" },
+      { label: "PASSION", value: "AI & Machine Learning" },
     ],
     resumeUrl: "https://drive.google.com/file/d/1J842grmhWYJZO-Dvr_2c-lr3bEbLRg1m/view?usp=sharing",
   },
