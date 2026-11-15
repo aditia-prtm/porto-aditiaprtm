@@ -116,6 +116,23 @@ export const portfolio: Portfolio = {
     },
   ],
 
+  techStack: {
+    row1: [
+      { name: "Next.js", icon: "SiNextdotjs" },
+      { name: "React", icon: "SiReact" },
+      { name: "TypeScript", icon: "SiTypescript" },
+      { name: "Tailwind CSS", icon: "SiTailwindcss" },
+      { name: "Figma", icon: "SiFigma" },
+    ],
+    row2: [
+      { name: "Supabase", icon: "SiSupabase" },
+      { name: "PostgreSQL", icon: "SiPostgresql" },
+      { name: "Git", icon: "SiGit" },
+      { name: "GitHub", icon: "SiGithub" },
+      { name: "Vercel", icon: "SiVercel" },
+    ],
+  },
+
   experience: [
     {
       company: "Himpunan Mahasiswa Informatika UNSRI",

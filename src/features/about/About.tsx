@@ -66,16 +66,8 @@ export function About() {
           </div>
         </div>
 
-        {/* Skills & Technologies */}
-        <div>
-          <FadeUp delay={0.1} className="flex items-center gap-3 mb-10">
-            <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
-              Capabilities &amp; Tech Stack
-            </h3>
-            <span className="w-12 h-px bg-white/20" />
-          </FadeUp>
-          <Skills />
-        </div>
+        {/* Tech Stack Infinite Marquee */}
+        <Skills />
       </Container>
     </section>
   );

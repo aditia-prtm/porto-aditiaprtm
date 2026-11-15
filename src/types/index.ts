@@ -63,6 +63,16 @@ export interface SkillCategory {
   items: string[];
 }
 
+export interface TechStackItem {
+  name: string;
+  icon: string;
+}
+
+export interface TechStackGroup {
+  row1: TechStackItem[];
+  row2: TechStackItem[];
+}
+
 export interface Experience {
   company: string;
   role: string;
@@ -107,7 +117,8 @@ export interface Portfolio {
   about: AboutData;
   socials: SocialLink[];
   projects: Project[];
-  skills: SkillCategory[];
+  skills?: SkillCategory[];
+  techStack: TechStackGroup;
   experience: Experience[];
   services?: Service[];
   contact: ContactData;
