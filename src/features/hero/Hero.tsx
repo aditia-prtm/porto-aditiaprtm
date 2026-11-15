@@ -61,22 +61,35 @@ export function Hero() {
         <div className="w-full lg:col-span-7 flex flex-col justify-center">
           {/* Editorial Headline */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.05] mb-6 sm:mb-8 text-balance">
-            <motion.span
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.15, ease: STUDIO_EASE }}
-              className="block"
-            >
-              {hero.heading[0]}
-            </motion.span>
-            <motion.span
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.28, ease: STUDIO_EASE }}
-              className="block text-zinc-100"
-            >
-              {hero.heading[1]}
-            </motion.span>
+            {Array.isArray(hero.heading) ? (
+              <>
+                <motion.span
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.9, delay: 0.15, ease: STUDIO_EASE }}
+                  className="block"
+                >
+                  {hero.heading[0]}
+                </motion.span>
+                <motion.span
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.9, delay: 0.28, ease: STUDIO_EASE }}
+                  className="block text-zinc-100"
+                >
+                  {hero.heading[1]}
+                </motion.span>
+              </>
+            ) : (
+              <motion.span
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.15, ease: STUDIO_EASE }}
+                className="block"
+              >
+                {hero.heading}
+              </motion.span>
+            )}
           </h1>
 
           {/* Bio Paragraph */}

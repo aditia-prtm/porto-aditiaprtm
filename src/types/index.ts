@@ -33,7 +33,7 @@ export interface Cta {
 
 export interface HeroData {
   label: string;
-  heading: [string, string];
+  heading: string | [string, string];
   description: string;
   primaryCta: Cta;
   secondaryCta: Cta;

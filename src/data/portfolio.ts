@@ -38,9 +38,9 @@ export const portfolio: Portfolio = {
 
   hero: {
     label: "Frontend Developer, based in Palembang, Indonesia",
-    heading: ["I build products that", "feel effortless."],
+    heading: "Aditia Pratama",
     description:
-      "I'm Aditia Pratama, an Informatics Engineering student focused on frontend web development, aiming to explore Artificial Intelligence and Machine Learning.",
+      "I'm an Informatics Engineering  student who focused on frontend web development, aiming to explore Artificial Intelligence and Machine Learning.",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
   },
