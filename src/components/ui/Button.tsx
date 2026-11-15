@@ -35,6 +35,7 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   href?: string;
   external?: boolean;
+  download?: boolean | string;
 }
 
 export function Button({
@@ -43,6 +44,7 @@ export function Button({
   size,
   href,
   external,
+  download,
   children,
   ...props
 }: ButtonProps) {
@@ -55,6 +57,7 @@ export function Button({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
+          download={download}
           className={classes}
         >
           {children}
@@ -62,7 +65,7 @@ export function Button({
       );
     }
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} download={download} className={classes}>
         {children}
       </Link>
     );

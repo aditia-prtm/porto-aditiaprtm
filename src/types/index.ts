@@ -10,6 +10,7 @@ export interface Profile {
   bio: string;
   email: string;
   availability: string;
+  resumeUrl?: string;
 }
 
 export interface Seo {
@@ -63,6 +64,16 @@ export interface SkillCategory {
   items: string[];
 }
 
+export interface TechStackItem {
+  name: string;
+  icon: string;
+}
+
+export interface TechStackGroup {
+  row1: TechStackItem[];
+  row2: TechStackItem[];
+}
+
 export interface Experience {
   company: string;
   role: string;
@@ -97,6 +108,7 @@ export interface AboutData {
     author?: string;
   };
   stats: Array<{ label: string; value: string }>;
+  resumeUrl?: string;
 }
 
 export interface Portfolio {
@@ -107,7 +119,8 @@ export interface Portfolio {
   about: AboutData;
   socials: SocialLink[];
   projects: Project[];
-  skills: SkillCategory[];
+  skills?: SkillCategory[];
+  techStack: TechStackGroup;
   experience: Experience[];
   services?: Service[];
   contact: ContactData;

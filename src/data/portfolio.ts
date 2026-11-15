@@ -8,6 +8,7 @@ export const portfolio: Portfolio = {
     bio: "Informatics Engineering student at Universitas Sriwijaya (UNSRI) crafting responsive web applications, interactive interfaces, and modern frontend solutions.",
     email: "mhdaditiapratama268@gmail.com",
     availability: "Available for select freelance & full-time roles",
+    resumeUrl: "https://drive.google.com/file/d/1J842grmhWYJZO-Dvr_2c-lr3bEbLRg1m/view?usp=sharing",
   },
 
   seo: {
@@ -59,6 +60,7 @@ export const portfolio: Portfolio = {
       { label: "EDUCATION", value: "Informatics (UNSRI)" },
       { label: "STACK", value: "Next.js & Supabase" },
     ],
+    resumeUrl: "https://drive.google.com/file/d/1J842grmhWYJZO-Dvr_2c-lr3bEbLRg1m/view?usp=sharing",
   },
 
   socials: [
@@ -116,9 +118,26 @@ export const portfolio: Portfolio = {
     },
   ],
 
+  techStack: {
+    row1: [
+      { name: "Next.js", icon: "SiNextdotjs" },
+      { name: "React", icon: "SiReact" },
+      { name: "TypeScript", icon: "SiTypescript" },
+      { name: "Tailwind CSS", icon: "SiTailwindcss" },
+      { name: "Figma", icon: "SiFigma" },
+    ],
+    row2: [
+      { name: "Supabase", icon: "SiSupabase" },
+      { name: "PostgreSQL", icon: "SiPostgresql" },
+      { name: "Git", icon: "SiGit" },
+      { name: "GitHub", icon: "SiGithub" },
+      { name: "Vercel", icon: "SiVercel" },
+    ],
+  },
+
   experience: [
     {
-      company: "Himpunan Mahasiswa Informatika UNSRI",
+      company: "HMIF UNSRI",
       role: "IT Development Staff",
       period: "2026 — 2027",
       location: "Palembang",
@@ -130,7 +149,7 @@ export const portfolio: Portfolio = {
       ],
     },
     {
-      company: "Sriwijaya Informatics Exhibition",
+      company: "SRIFOTON",
       role: "Web Developer",
       period: "2026",
       location: "Palembang",
