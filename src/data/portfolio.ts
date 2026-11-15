@@ -3,22 +3,21 @@ import type { Portfolio } from "@/types";
 export const portfolio: Portfolio = {
   profile: {
     name: "Aditia Pratama",
-    role: "Frontend Engineer",
+    role: "Frontend Developer",
     location: "Palembang, Indonesia",
-    bio: "Informatics Engineering student at Universitas Sriwijaya (UNSRI) crafting responsive web applications, interactive interfaces, and full-stack solutions.",
+    bio: "Informatics Engineering student at Universitas Sriwijaya (UNSRI) crafting responsive web applications, interactive interfaces, and modern frontend solutions.",
     email: "mhdaditiapratama268@gmail.com",
     availability: "Available for select freelance & full-time roles",
   },
 
   seo: {
-    title: "Aditia Pratama — Frontend Engineer & Full-Stack Developer",
+    title: "Aditia Pratama — Frontend Developer",
     description:
-      "Portfolio of Aditia Pratama: Informatics Engineering student at UNSRI building responsive web applications, interactive interfaces, and full-stack solutions.",
+      "Portfolio of Aditia Pratama: Informatics Engineering student at UNSRI building responsive web applications, interactive interfaces, and modern frontend solutions.",
     url: "https://aditiaprtm.vercel.app",
     keywords: [
       "Aditia Pratama",
-      "Frontend Engineer",
-      "Full-Stack Developer",
+      "Frontend Developer",
       "Next.js",
       "React",
       "TypeScript",
@@ -37,10 +36,10 @@ export const portfolio: Portfolio = {
   ],
 
   hero: {
-    label: "Frontend Engineer, based in Palembang, Indonesia",
+    label: "Frontend Developer, based in Palembang, Indonesia",
     heading: ["I build products that", "feel effortless."],
     description:
-      "I'm Aditia Pratama, an Informatics Engineering student focused on full-stack web development, aiming to explore Artificial Intelligence and Machine Learning.",
+      "I'm Aditia Pratama, an Informatics Engineering student focused on frontend web development, aiming to explore Artificial Intelligence and Machine Learning.",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
   },
@@ -48,14 +47,14 @@ export const portfolio: Portfolio = {
   about: {
     paragraphs: [
       "I am an Informatics Engineering student at Universitas Sriwijaya (UNSRI) based in Palembang, specializing in building modern web applications with thoughtful user experiences and robust architectures.",
-      "My focus bridges frontend engineering and full-stack integration: architecting type-safe applications with Next.js, React, and TypeScript, integrating scalable BaaS backends with Supabase, and exploring practical implementations of Artificial Intelligence and Machine Learning.",
+      "My focus centers on frontend development: architecting type-safe applications with Next.js, React, and TypeScript, integrating scalable BaaS backends with Supabase, and exploring practical implementations of Artificial Intelligence and Machine Learning.",
       "Driven by continuous learning and community impact, I actively contribute to campus tech organizations and open-ended software initiatives—from national informatics competition platforms to campus civic reporting tools.",
     ],
     philosophy: {
       quote: "Simplicity is not the absence of clutter, but the mastery of complexity.",
     },
     stats: [
-      { label: "FOCUS", value: "Frontend & Full-Stack" },
+      { label: "FOCUS", value: "Frontend Development" },
       { label: "LOCATION", value: "Palembang, ID" },
       { label: "EDUCATION", value: "Informatics (UNSRI)" },
       { label: "STACK", value: "Next.js & Supabase" },
@@ -100,12 +99,12 @@ export const portfolio: Portfolio = {
 
   skills: [
     {
-      category: "Frontend Engineering",
+      category: "Frontend Development",
       items: ["Next.js", "React.js", "TypeScript", "Tailwind CSS", "State Machines", "Web Workers"],
     },
     {
-      category: "Backend Engineering",
-      items: ["Node.js", "Express.js", "Supabase", "PostgreSQL", "MySQL"],
+      category: "Database & BaaS",
+      items: ["Supabase", "PostgreSQL", "MySQL"],
     },
     {
       category: "Data Science & AI",
@@ -113,11 +112,7 @@ export const portfolio: Portfolio = {
     },
     {
       category: "Tools & Platform",
-      items: ["Git", "GitHub", "Figma", "VS Code", "Vercel", "Netlify", "Railway"],
-    },
-    {
-      category: "Languages",
-      items: ["English", "Indonesia"],
+      items: ["Git", "GitHub", "Figma", "VS Code", "Jupyter Notebook", "Vercel", "Netlify", "Railway"],
     },
   ],
 
@@ -130,7 +125,7 @@ export const portfolio: Portfolio = {
       summary:
         "Contributed to departmental web initiatives and digital platforms, supporting student organization operations through technology solutions and educational programming.",
       highlights: [
-        "Applied modern full-stack development skills that support organizational needs.",
+        "Applied modern frontend and web development skills that support organizational needs.",
         "Served as the Curriculum Division Coordinator for the 2026 IT Freshmen Programming Training, designing and overseeing the delivery of foundational programming modules for new students."
       ],
     },
@@ -142,7 +137,7 @@ export const portfolio: Portfolio = {
       summary:
         "Developed, scaled, and updated cross-functional features and dynamic content across multiple web pages to meet shifting requirements.",
       highlights: [
-        "Engineered the secure authentication module and integrated smooth UI animations to elevate the overall user experience",
+        "Developed the secure authentication module and integrated smooth UI animations to elevate the overall user experience",
         "Resolved complex layout bugs and cross-device responsiveness issues, ensuring seamless platform performance on all screen sizes."
       ],
     },
@@ -163,15 +158,15 @@ export const portfolio: Portfolio = {
       ],
     },
     {
-      id: "fullstack-baas",
+      id: "baas-integration",
       index: "02",
-      title: "Full-Stack & BaaS Integration",
+      title: "BaaS & Database Integration",
       description:
-        "Connecting modern frontend interfaces with robust backend architectures, secure authentication, and real-time cloud databases.",
+        "Connecting modern frontend interfaces with cloud databases, secure authentication, and real-time backend services.",
       deliverables: [
         "Supabase database design and Row Level Security (RLS)",
         "Relational database management (PostgreSQL & MySQL)",
-        "RESTful API endpoints and Node.js server logic",
+        "Client-side data fetching & state management",
         "Role-based authentication & session management",
       ],
     },
@@ -191,7 +186,7 @@ export const portfolio: Portfolio = {
     {
       id: "figma-to-code",
       index: "04",
-      title: "Figma to Code & UI Engineering",
+      title: "Figma to Code & UI Development",
       description:
         "Translating design mockups into pixel-perfect, accessible, and production-ready code with meticulous attention to detail.",
       deliverables: [
@@ -205,13 +200,13 @@ export const portfolio: Portfolio = {
 
   contact: {
     heading: "Let's create something memorable.",
-    subheading: "Open for freelance projects and engineering opportunities.",
+    subheading: "Open for freelance projects and development opportunities.",
     description:
-      "Whether you need a modern web application, frontend engineering, API integration, or collaboration on tech initiatives, my inbox is always open.",
+      "Whether you need a modern web application, frontend development, API integration, or collaboration on tech initiatives, my inbox is always open.",
     email: "mhdaditiapratama268@gmail.com",
     location: "Palembang, Indonesia (GMT+7)",
     timezone: "UTC/GMT +7 (WIB)",
-    status: "Open for freelance & engineering opportunities",
+    status: "Open for freelance & development opportunities",
   },
 };
 

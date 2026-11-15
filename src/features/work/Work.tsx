@@ -67,7 +67,7 @@ export function Work() {
           </div>
 
           <FadeUp delay={0.25} className="max-w-md text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
-            A curated index of production applications, event platforms, and web engineering projects with an emphasis on craftsmanship, reliability, and smooth user experiences.
+            A curated index of production applications, event platforms, and web development projects with an emphasis on craftsmanship, reliability, and smooth user experiences.
           </FadeUp>
         </div>
 

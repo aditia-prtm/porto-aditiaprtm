@@ -29,7 +29,7 @@ export function Services() {
           </div>
 
           <FadeUp delay={0.25} className="max-w-md text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
-            From modern responsive interfaces to full-stack integrations and interactive map services, I craft web solutions engineered for performance, clean architecture, and intuitive user experiences.
+            From modern responsive interfaces to interactive web services and database integrations, I craft web solutions built for performance, clean architecture, and intuitive user experiences.
           </FadeUp>
         </div>
 

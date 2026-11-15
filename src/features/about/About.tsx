@@ -25,7 +25,7 @@ export function About() {
             </FadeUp>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
               <TextReveal delay={0.1} className="block">Driven by curiosity,</TextReveal>
-              <TextReveal delay={0.2} className="block">grounded in engineering.</TextReveal>
+              <TextReveal delay={0.2} className="block">grounded in development.</TextReveal>
             </h2>
           </div>
         </div>
