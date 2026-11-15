@@ -1,15 +1,12 @@
 import React from "react";
-import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
-import { ServiceCard } from "./ServiceCard";
-import { TextReveal, FadeUp, StaggerGroup } from "@/components/ui/Motion";
+import { Timeline } from "./Timeline";
+import { TextReveal, FadeUp } from "@/components/ui/Motion";
 
-export function Services() {
-  const { services } = portfolio;
-
+export function Experience() {
   return (
     <section
-      id="services"
+      id="experience"
       className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] border-t border-white/10 text-white"
     >
       <Container size="lg">
@@ -18,30 +15,28 @@ export function Services() {
           <div>
             <FadeUp delay={0.05} className="flex items-center gap-3 mb-4">
               <span className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
-                03 / Services &amp; Capabilities
+                03 / Experience &amp; Journey
               </span>
               <span className="w-8 h-px bg-white/30" />
             </FadeUp>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
-              <TextReveal delay={0.1} className="block">High-impact solutions</TextReveal>
-              <TextReveal delay={0.2} className="block">tailored for the modern web.</TextReveal>
+              <TextReveal delay={0.1} className="block">Work history,</TextReveal>
+              <TextReveal delay={0.2} className="block">roles &amp; milestones.</TextReveal>
             </h2>
           </div>
 
           <FadeUp delay={0.25} className="max-w-md text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
-            From modern responsive interfaces to interactive web services and database integrations, I craft web solutions built for performance, clean architecture, and intuitive user experiences.
+            A track record of contributions in modern frontend development, campus technology initiatives, and building digital solutions for student organizations and events.
           </FadeUp>
         </div>
 
-        {/* 4-Card Grid with Stagger */}
-        <StaggerGroup stagger={0.1} className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-          {services.map((service) => (
-            <ServiceCard key={service.id} service={service} />
-          ))}
-        </StaggerGroup>
+        {/* Experience Timeline */}
+        <div className="max-w-4xl">
+          <Timeline />
+        </div>
       </Container>
     </section>
   );
 }
 
-export default Services;
+export default Experience;

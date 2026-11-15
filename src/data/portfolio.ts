@@ -31,7 +31,7 @@ export const portfolio: Portfolio = {
   navigation: [
     { label: "Work", href: "#work" },
     { label: "About", href: "#about" },
-    { label: "Services", href: "#services" },
+    { label: "Experience", href: "#experience" },
     { label: "Contact", href: "#contact" },
   ],
 
@@ -139,61 +139,6 @@ export const portfolio: Portfolio = {
       highlights: [
         "Developed the secure authentication module and integrated smooth UI animations to elevate the overall user experience",
         "Resolved complex layout bugs and cross-device responsiveness issues, ensuring seamless platform performance on all screen sizes."
-      ],
-    },
-  ],
-
-  services: [
-    {
-      id: "frontend-development",
-      index: "01",
-      title: "Frontend Web Development",
-      description:
-        "Building responsive, fast, and interactive web applications using Next.js, React, and TypeScript with clean code architecture and fluid user experiences.",
-      deliverables: [
-        "Modern Next.js App Router & React component development",
-        "Type-safe application architecture with TypeScript",
-        "Responsive, mobile-first styling with Tailwind CSS",
-        "Smooth micro-interactions and transitions",
-      ],
-    },
-    {
-      id: "baas-integration",
-      index: "02",
-      title: "BaaS & Database Integration",
-      description:
-        "Connecting modern frontend interfaces with cloud databases, secure authentication, and real-time backend services.",
-      deliverables: [
-        "Supabase database design and Row Level Security (RLS)",
-        "Relational database management (PostgreSQL & MySQL)",
-        "Client-side data fetching & state management",
-        "Role-based authentication & session management",
-      ],
-    },
-    {
-      id: "interactive-apis",
-      index: "03",
-      title: "API & Interactive Services",
-      description:
-        "Integrating third-party services, interactive map solutions, and AI endpoints to power smart, dynamic, and data-driven web applications.",
-      deliverables: [
-        "Interactive geolocation & Leaflet mapping systems",
-        "AI/LLM integrations via GROQ & cloud AI APIs",
-        "Real-time data streaming & live state synchronization",
-        "Resilient client-server data fetching & error handling",
-      ],
-    },
-    {
-      id: "figma-to-code",
-      index: "04",
-      title: "Figma to Code & UI Development",
-      description:
-        "Translating design mockups into pixel-perfect, accessible, and production-ready code with meticulous attention to detail.",
-      deliverables: [
-        "Pixel-perfect Figma to React/Next.js implementation",
-        "Modular, reusable UI component systems",
-        "Semantic HTML & WCAG accessibility best practices",
-        "Cross-browser compatibility & device optimization",
       ],
     },
   ],

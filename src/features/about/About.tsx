@@ -1,7 +1,6 @@
 import React from "react";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
-import { Timeline } from "./Timeline";
 import { Skills } from "./Skills";
 import { TextReveal, FadeUp, ScaleReveal } from "@/components/ui/Motion";
 
@@ -19,7 +18,7 @@ export function About() {
           <div>
             <FadeUp delay={0.05} className="flex items-center gap-3 mb-4">
               <span className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
-                02 / About &amp; Experience
+                02 / About &amp; Capabilities
               </span>
               <span className="w-8 h-px bg-white/30" />
             </FadeUp>
@@ -68,17 +67,6 @@ export function About() {
               ))}
             </div>
           </ScaleReveal>
-        </div>
-
-        {/* Experience Timeline */}
-        <div className="mb-20">
-          <FadeUp delay={0.1} className="flex items-center gap-3 mb-10">
-            <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
-              Work History &amp; Milestones
-            </h3>
-            <span className="w-12 h-px bg-white/20" />
-          </FadeUp>
-          <Timeline />
         </div>
 
         {/* Skills & Technologies */}
