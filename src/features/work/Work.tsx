@@ -93,26 +93,32 @@ export function Work() {
         </FadeUp>
 
         {/* Projects Grid with AnimatePresence */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => (
-              <motion.div
-                key={project.id}
-                layout
-                initial={{ opacity: 0, scale: 0.94, y: 16 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: 16 }}
-                transition={{ duration: 0.4, ease: STUDIO_EASE }}
-                className="h-full"
-              >
-                <ProjectCard
-                  project={project}
-                  index={idx}
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {filteredProjects.length === 0 ? (
+          <div className="py-20 text-center rounded-2xl border border-white/5 bg-zinc-900/20 text-zinc-500 font-mono text-sm">
+            No projects found in this category.
+          </div>
+        ) : (
+          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+            <AnimatePresence mode="popLayout">
+              {filteredProjects.map((project, idx) => (
+                <motion.div
+                  key={project.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 16 }}
+                  transition={{ duration: 0.4, ease: STUDIO_EASE }}
+                  className="h-full"
+                >
+                  <ProjectCard
+                    project={project}
+                    index={idx}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        )}
       </Container>
     </section>
   );
