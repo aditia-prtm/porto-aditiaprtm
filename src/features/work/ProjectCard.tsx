@@ -80,7 +80,7 @@ function GraphicMockup({ type }: { type: Project["previewGraphic"] }) {
             <div className="text-xs font-medium text-white tracking-tight">
               Spatial Forms &amp; Shadow
             </div>
-            <div className="text-[10px] text-zinc-400">Issue № 04 — Editorial</div>
+            <div className="text-[10px] text-zinc-400">Issue № 04: Editorial</div>
           </div>
           <div className="h-0.5 w-12 bg-white/40" />
         </div>

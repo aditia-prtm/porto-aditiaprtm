@@ -12,7 +12,7 @@ export const portfolio: Portfolio = {
   },
 
   seo: {
-    title: "Aditia Pratama — Frontend Developer",
+    title: "Aditia Pratama | Frontend Developer",
     description:
       "Portfolio of Aditia Pratama: Informatics Engineering student at UNSRI building responsive web applications, interactive interfaces, and modern frontend solutions.",
     url: "https://aditiaprtm.vercel.app",
@@ -49,7 +49,7 @@ export const portfolio: Portfolio = {
     paragraphs: [
       "I am an Informatics Engineering student at Universitas Sriwijaya (UNSRI) based in Palembang, specializing in building modern web applications with thoughtful user experiences and robust architectures.",
       "My focus centers on frontend development: architecting type-safe applications with Next.js, React, and TypeScript, integrating scalable BaaS backends with Supabase, and exploring practical implementations of Artificial Intelligence and Machine Learning.",
-      "Driven by continuous learning and community impact, I actively contribute to campus tech organizations and open-ended software initiatives—from national informatics competition platforms to campus civic reporting tools.",
+      "Driven by continuous learning and community impact, I actively contribute to campus tech organizations and open-ended software initiatives, from national informatics competition platforms to campus civic reporting tools.",
     ],
     philosophy: {
       quote: "Don't be a know-it-all. Be a learn-it-all.",
@@ -139,7 +139,7 @@ export const portfolio: Portfolio = {
     {
       company: "HMIF UNSRI",
       role: "IT Development Staff",
-      period: "2026 — 2027",
+      period: "2026 - 2027",
       location: "Palembang",
       summary:
         "Contributed to departmental web initiatives and digital platforms, supporting student organization operations through technology solutions and educational programming.",

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { FiCheck } from "react-icons/fi";
+import { FiCheck, FiSend } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 
 export function ContactForm() {
@@ -117,7 +117,7 @@ export function ContactForm() {
             className="w-full gap-2 font-semibold"
           >
             <span>{loading ? "Sending..." : "Send Message"}</span>
-            <span aria-hidden="true">&rarr;</span>
+            <FiSend className="w-4 h-4" aria-hidden="true" />
           </Button>
         </form>
       )}
