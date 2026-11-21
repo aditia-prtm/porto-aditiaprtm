@@ -8,11 +8,11 @@ import {
   useMotionValueEvent,
   AnimatePresence,
 } from "framer-motion";
-import { FiCheck } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { TextReveal, FadeUp, STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { FiCheck } from "react-icons/fi";
 
 export function Experience() {
   const { experience = [] } = portfolio;
@@ -152,7 +152,7 @@ export function Experience() {
                             {item.company}
                           </div>
                           <div className="text-xs font-mono text-zinc-400 mt-0.5 truncate">
-                            {item.role} {item.period ? `· ${item.period}` : ""}
+                            {item.period ? item.period : ""}
                           </div>
                         </div>
                       </button>
@@ -163,7 +163,7 @@ export function Experience() {
 
               {/* Right Column: Clean Editorial Content (Top-anchored, In-place Swap) */}
               <div className="flex-1 min-w-0 pt-1">
-                <div className="relative min-h-[280px] sm:min-h-[320px]">
+                <div className="flex items-center relative min-h-[280px] sm:min-h-[320px]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`${currentItem.company}-${activeIndex}`}

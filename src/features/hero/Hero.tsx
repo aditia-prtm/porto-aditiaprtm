@@ -120,7 +120,6 @@ export function Hero() {
                 aria-hidden="true"
                 className="inline-block transition-transform duration-200 group-hover:translate-x-1"
               >
-                &rarr;
               </span>
             </Button>
 
@@ -135,7 +134,6 @@ export function Hero() {
                 aria-hidden="true"
                 className="inline-block transition-transform duration-200 group-hover:translate-x-1 text-zinc-400 group-hover:text-white"
               >
-                &rarr;
               </span>
             </Button>
           </motion.div>
