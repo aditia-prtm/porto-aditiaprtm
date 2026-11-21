@@ -72,10 +72,9 @@ export function Experience() {
             {/* Section Header - flex-shrink-0 and statically anchored */}
             <div className="flex-shrink-0 mb-6 sm:mb-8 md:mb-12">
               <FadeUp delay={0.05} className="flex items-center gap-3 mb-2 sm:mb-3">
-                <span className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
-                  03 / Experience &amp; Journey
+                <span className="text-xs font-sans tracking-widest text-zinc-400 uppercase">
+                  Experience &amp; Journey
                 </span>
-                <span className="w-8 h-px bg-white/30" />
               </FadeUp>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
                 <TextReveal delay={0.1} className="block">

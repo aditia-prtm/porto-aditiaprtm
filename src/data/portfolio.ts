@@ -97,6 +97,19 @@ export const portfolio: Portfolio = {
       githubUrl: "private",
       featured: true,
     },
+    {
+      id: "tourkampus",
+      title: "TourKampus",
+      category: "Web Application",
+      year: "2026",
+      description:
+        "A website for visualizing Hamiltonian cycles using the nearest neighbor algorithm, featuring a graph integrated with a campus map.",
+      tags: ["React.js", "Leaflet API", "TypeScript", "Tailwind CSS"],
+      image: "/work/tourkampus.png",
+      liveUrl: "https://tour-kampus.vercel.app",
+      githubUrl: "https://github.com/aditia-prtm/TourKampus",
+      featured: false,
+    },
   ],
 
   skills: [
