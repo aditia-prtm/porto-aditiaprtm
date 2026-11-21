@@ -22,10 +22,9 @@ export function About() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>
             <FadeUp delay={0.05} className="flex items-center gap-3 mb-4">
-              <span className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
-                02 / About &amp; Capabilities
+              <span className="text-xs font-sans tracking-widest text-zinc-400 uppercase">
+                About &amp; Capabilities
               </span>
-              <span className="w-8 h-px bg-white/30" />
             </FadeUp>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
               <TextReveal delay={0.1} className="block">Driven by curiosity,</TextReveal>

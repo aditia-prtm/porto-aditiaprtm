@@ -1,11 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import { FiCheck, FiCopy } from "react-icons/fi";
+import { FiCheck, FiCopy, FiGithub, FiLinkedin, FiInstagram, FiMail } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { ContactForm } from "./ContactForm";
 import { TextReveal, FadeUp, ScaleReveal } from "@/components/ui/Motion";
+
+const SOCIAL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  github: FiGithub,
+  linkedin: FiLinkedin,
+  instagram: FiInstagram,
+  email: FiMail,
+  mail: FiMail,
+};
 
 export function Contact() {
   const { contact, socials } = portfolio;
@@ -27,10 +35,9 @@ export function Contact() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>
             <FadeUp delay={0.05} className="flex items-center gap-3 mb-4">
-              <span className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
-                04 / Get In Touch
+              <span className="text-xs font-sans tracking-widest text-zinc-400 uppercase">
+                Get In Touch
               </span>
-              <span className="w-8 h-px bg-white/30" />
             </FadeUp>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
               <TextReveal delay={0.1} className="block">{contact.heading}</TextReveal>
@@ -89,18 +96,24 @@ export function Contact() {
                 <div>TIMEZONE: {contact.timezone}</div>
               </div>
 
-              <div className="flex items-center gap-4 flex-wrap pt-2">
-                {socials.map((social) => (
-                  <a
-                    key={social.name}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-mono text-zinc-400 hover:text-white transition-colors underline underline-offset-4"
-                  >
-                    {social.name}
-                  </a>
-                ))}
+              <div className="flex items-center gap-3 flex-wrap pt-2">
+                {socials.map((social) => {
+                  const Icon = SOCIAL_ICONS[social.name.toLowerCase()] || FiMail;
+                  const isMail = social.url.startsWith("mailto:");
+                  return (
+                    <a
+                      key={social.name}
+                      href={social.url}
+                      target={isMail ? undefined : "_blank"}
+                      rel={isMail ? undefined : "noopener noreferrer"}
+                      aria-label={social.name}
+                      title={social.name}
+                      className="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-zinc-400 hover:text-white hover:bg-white/15 hover:border-white/30 active:scale-95 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                    >
+                      <Icon className="w-4 h-4" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </FadeUp>
