@@ -30,8 +30,8 @@ export const portfolio: Portfolio = {
   },
 
   navigation: [
-    { label: "Work", href: "#work" },
     { label: "About", href: "#about" },
+    { label: "Work", href: "#work" },
     { label: "Experience", href: "#experience" },
     { label: "Contact", href: "#contact" },
   ],
@@ -110,7 +110,7 @@ export const portfolio: Portfolio = {
       githubUrl: "https://github.com/aditia-prtm/TourKampus",
       featured: false,
     },
-  ],
+  ],      
 
   skills: [
     {

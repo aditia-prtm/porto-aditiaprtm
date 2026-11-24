@@ -15,8 +15,20 @@ export function About() {
   return (
     <section
       id="about"
-      className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] border-t border-white/10 text-white"
+      className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] text-white"
     >
+      {/* Dynamic upward shadow: blends top edge over the receding hero */}
+      <div
+        className="pointer-events-none absolute -top-16 sm:-top-24 inset-x-0 h-16 sm:h-24 bg-gradient-to-t from-[#09090b] via-[#09090b]/70 to-transparent"
+        aria-hidden="true"
+      />
+
+      {/* Soft downward blend inside top of About */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 sm:h-24 bg-gradient-to-b from-[#09090b] to-transparent z-30"
+        aria-hidden="true"
+      />
+
       <Container size="xl">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
