@@ -54,11 +54,6 @@ export function About() {
                 <blockquote className="text-lg font-medium text-white italic leading-snug">
                   &ldquo;{about.philosophy.quote}&rdquo;
                 </blockquote>
-                {about.philosophy.author && (
-                  <cite className="block text-xs text-zinc-400 not-italic mt-1">
-                    — {about.philosophy.author}
-                  </cite>
-                )}
               </div>
 
               <div className="pt-6 mt-6 border-t border-white/10 grid grid-cols-2 gap-4 text-xs tracking-wide">

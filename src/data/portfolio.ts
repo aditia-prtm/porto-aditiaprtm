@@ -40,7 +40,7 @@ export const portfolio: Portfolio = {
     label: "Frontend Developer, based in Palembang, Indonesia",
     heading: "Aditia Pratama",
     description:
-      "Frontend developer crafting interactive, high-performance web experiences — exploring the intersection of modern interfaces and Artificial Intelligence.",
+      "Frontend developer crafting interactive, high-performance web experiences and exploring the intersection of modern interfaces with Artificial Intelligence.",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
   },
@@ -48,12 +48,11 @@ export const portfolio: Portfolio = {
   about: {
     paragraphs: [
       "Based in Palembang, I specialize in engineering modern web applications with deliberate user experience, refined motion, and scalable frontend architectures.",
-      "My core focus centers on building type-safe applications with Next.js, React, and TypeScript, backed by Supabase and cloud tooling — while actively exploring practical implementations of Artificial Intelligence and Machine Learning.",
+      "My core focus centers on building type-safe applications with Next.js, React, and TypeScript, backed by Supabase and cloud tooling, while actively exploring practical implementations of Artificial Intelligence and Machine Learning.",
       "Currently pursuing Informatics Engineering at Universitas Sriwijaya (UNSRI), I actively contribute to campus tech organizations and platforms, from national informatics competition systems to civic reporting applications.",
     ],
     philosophy: {
       quote: "Don't be a know-it-all. Be a learn-it-all.",
-      author: "Satya Nadella",
     },
     stats: [
       { label: "FOCUS", value: "Frontend Development" },
