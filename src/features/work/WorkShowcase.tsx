@@ -156,7 +156,7 @@ export function WorkShowcase({ projects = defaultProjects }: WorkShowcaseProps) 
         <div className="flex flex-col items-center text-center pointer-events-none select-none px-4 mb-3 sm:mb-5">
           {/* Eyebrow Label (>= 11px per mobile specification) */}
           <span className="text-[11px] sm:text-xs font-mono tracking-widest text-zinc-400 uppercase mb-1 sm:mb-1.5 font-medium">
-            01 / SELECTED WORK
+            SELECTED WORK
           </span>
 
           {/* Big Project Title: Single-line, Cream Color #EDE8DC, auto-scaled to never overflow or wrap */}
@@ -185,11 +185,6 @@ export function WorkShowcase({ projects = defaultProjects }: WorkShowcaseProps) 
               ))}
             </h2>
           </div>
-
-          {/* Category Subtitle (>= 11px per mobile specification) */}
-          <div className="text-[11px] sm:text-sm font-mono tracking-widest text-zinc-400 uppercase mt-1 sm:mt-1.5 font-medium">
-            {activeProject.category}
-          </div>
         </div>
 
         {/* Dynamic spacer matching the exact rendered WebGL plane height */}
@@ -201,7 +196,7 @@ export function WorkShowcase({ projects = defaultProjects }: WorkShowcaseProps) 
 
         {/* Bottom: Dynamic Counter placed close to the bottom of the plane */}
         <div className="flex flex-col items-center pointer-events-none px-4 mt-3 sm:mt-5">
-          <div className="text-xs sm:text-sm font-mono tracking-widest text-zinc-400 font-medium select-none">
+          <div className="text-xs sm:text-sm font-sans tracking-widest text-zinc-400 font-medium select-none">
             {counterText}
           </div>
         </div>
