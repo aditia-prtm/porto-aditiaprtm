@@ -2,6 +2,7 @@ import React from "react";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { Magnetic } from "@/components/ui/Magnetic";
 import { FiDownload } from "react-icons/fi";
 import { Skills } from "./Skills";
 import { ScrollytellingBio } from "./ScrollytellingBio";
@@ -9,7 +10,7 @@ import { TextReveal, FadeUp, ScaleReveal } from "@/components/ui/Motion";
 
 export function About() {
   const { about } = portfolio;
-  const resumeLink = portfolio.profile.resumeUrl || about.resumeUrl;
+  const resumeLink = portfolio.profile.resumeUrl;
   const isExternal = resumeLink?.startsWith("http");
 
   return (
@@ -53,6 +54,11 @@ export function About() {
                 <blockquote className="text-lg font-medium text-white italic leading-snug">
                   &ldquo;{about.philosophy.quote}&rdquo;
                 </blockquote>
+                {about.philosophy.author && (
+                  <cite className="block text-xs font-mono text-zinc-400 not-italic mt-1">
+                    — {about.philosophy.author}
+                  </cite>
+                )}
               </div>
 
               <div className="pt-6 mt-6 border-t border-white/10 grid grid-cols-2 gap-4 text-xs font-mono">
@@ -69,16 +75,18 @@ export function About() {
               {/* Resume Download Action */}
               {resumeLink && (
                 <div className="pt-6 mt-6 border-t border-white/10">
-                  <Button
-                    href={resumeLink}
-                    external
-                    download={!isExternal}
-                    variant="primary"
-                    className="w-full gap-2 rounded-xl h-11 text-xs sm:text-sm font-semibold tracking-tight shadow-[0_0_20px_rgba(255,255,255,0.15)]"
-                  >
-                    <FiDownload className="text-sm sm:text-base" />
-                    <span>Download Resume</span>
-                  </Button>
+                  <Magnetic>
+                    <Button
+                      href={resumeLink}
+                      external={isExternal}
+                      download={!isExternal}
+                      variant="primary"
+                      className="w-full gap-2 rounded-xl h-11 text-xs sm:text-sm font-semibold tracking-tight shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+                    >
+                      <FiDownload className="text-sm sm:text-base" />
+                      <span>Download Resume</span>
+                    </Button>
+                  </Magnetic>
                 </div>
               )}
             </ScaleReveal>

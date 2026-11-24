@@ -8,7 +8,7 @@ export const portfolio: Portfolio = {
     bio: "Informatics Engineering student at Universitas Sriwijaya (UNSRI) crafting responsive web applications, interactive interfaces, and modern frontend solutions.",
     email: "mhdaditiapratama268@gmail.com",
     availability: "Available for select freelance & full-time roles",
-    resumeUrl: "https://drive.google.com/file/d/1J842grmhWYJZO-Dvr_2c-lr3bEbLRg1m/view?usp=sharing",
+    resumeUrl: "/cv.pdf",
   },
 
   seo: {
@@ -40,19 +40,20 @@ export const portfolio: Portfolio = {
     label: "Frontend Developer, based in Palembang, Indonesia",
     heading: "Aditia Pratama",
     description:
-      "I'm an Informatics Engineering  student who focused on frontend web development, aiming to explore Artificial Intelligence and Machine Learning.",
+      "Frontend developer crafting interactive, high-performance web experiences — exploring the intersection of modern interfaces and Artificial Intelligence.",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
   },
 
   about: {
     paragraphs: [
-      "I am an Informatics Engineering student at Universitas Sriwijaya (UNSRI) based in Palembang, specializing in building modern web applications with thoughtful user experiences and robust architectures.",
-      "My focus centers on frontend development: architecting type-safe applications with Next.js, React, and TypeScript, integrating scalable BaaS backends with Supabase, and exploring practical implementations of Artificial Intelligence and Machine Learning.",
-      "Driven by continuous learning and community impact, I actively contribute to campus tech organizations and open-ended software initiatives, from national informatics competition platforms to campus civic reporting tools.",
+      "Based in Palembang, I specialize in engineering modern web applications with deliberate user experience, refined motion, and scalable frontend architectures.",
+      "My core focus centers on building type-safe applications with Next.js, React, and TypeScript, backed by Supabase and cloud tooling — while actively exploring practical implementations of Artificial Intelligence and Machine Learning.",
+      "Currently pursuing Informatics Engineering at Universitas Sriwijaya (UNSRI), I actively contribute to campus tech organizations and platforms, from national informatics competition systems to civic reporting applications.",
     ],
     philosophy: {
       quote: "Don't be a know-it-all. Be a learn-it-all.",
+      author: "Satya Nadella",
     },
     stats: [
       { label: "FOCUS", value: "Frontend Development" },
@@ -60,12 +61,11 @@ export const portfolio: Portfolio = {
       { label: "EDUCATION", value: "Informatics Engineering" },
       { label: "PASSION", value: "AI & Machine Learning" },
     ],
-    resumeUrl: "https://drive.google.com/file/d/1J842grmhWYJZO-Dvr_2c-lr3bEbLRg1m/view?usp=sharing",
   },
 
   socials: [
     { name: "GitHub", url: "https://github.com/aditia-prtm", handle: "@aditia-prtm" },
-    { name: "LinkedIn", url: "https://www.linkedin.com/in/m-aditia-putra-pratama-a3b0bb376/", handle: "aditiapratama" },
+    { name: "LinkedIn", url: "https://www.linkedin.com/in/m-aditia-putra-pratama-a3b0bb376/", handle: "in/m-aditia-putra-pratama" },
     { name: "Instagram", url: "https://www.instagram.com/adtxprtm_", handle: "@adtxprtm_" },
     { name: "Email", url: "mailto:mhdaditiapratama268@gmail.com", handle: "mhdaditiapratama268@gmail.com" },
   ],
@@ -74,7 +74,7 @@ export const portfolio: Portfolio = {
     {
       id: "srifoton",
       title: "SRIFOTON 2026",
-      category: "Event Website",
+      category: "EVENT WEBSITE",
       year: "2026",
       description:
         "Official website for SRIFOTON, a national annual informatics exhibition and competition by HMIF UNSRI.",
@@ -86,8 +86,8 @@ export const portfolio: Portfolio = {
     },
     {
       id: "laporunsri",
-      title: "LaporUNSRI",
-      category: "Web Application",
+      title: "LAPORUNSRI",
+      category: "WEB APPLICATION",
       year: "2026",
       description:
         "A campus civic reporting platform for voicing, mapping, and tracking problematic campus facilities and infrastructure.",
@@ -99,8 +99,8 @@ export const portfolio: Portfolio = {
     },
     {
       id: "tourkampus",
-      title: "TourKampus",
-      category: "Web Application",
+      title: "TOURKAMPUS",
+      category: "WEB APPLICATION",
       year: "2026",
       description:
         "A website for visualizing Hamiltonian cycles using the nearest neighbor algorithm, featuring a graph integrated with a campus map.",
@@ -169,7 +169,7 @@ export const portfolio: Portfolio = {
       summary:
         "Developed, scaled, and updated cross-functional features and dynamic content across multiple web pages to meet shifting requirements.",
       highlights: [
-        "Developed the secure authentication module and integrated smooth UI animations to elevate the overall user experience",
+        "Developed the secure authentication module and integrated smooth UI animations to elevate the overall user experience.",
         "Resolved complex layout bugs and cross-device responsiveness issues, ensuring seamless platform performance on all screen sizes."
       ],
     },
@@ -181,8 +181,8 @@ export const portfolio: Portfolio = {
     description:
       "Whether you need a modern web application, frontend development, API integration, or collaboration on tech initiatives, my inbox is always open.",
     email: "mhdaditiapratama268@gmail.com",
-    location: "Palembang, Indonesia (GMT+7)",
-    timezone: "UTC/GMT +7 (WIB)",
+    location: "Palembang, Indonesia",
+    timezone: "GMT+7 · WIB",
     status: "Open for freelance & development opportunities",
   },
 };

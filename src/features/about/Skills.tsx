@@ -1,6 +1,18 @@
-import React from "react";
+"use client";
+
+import React, { useRef, useState } from "react";
+import {
+  motion,
+  useScroll,
+  useVelocity,
+  useSpring,
+  useTransform,
+  useMotionValue,
+  useAnimationFrame,
+} from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import type { TechStackItem } from "@/types";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   SiNextdotjs,
   SiReact,
@@ -176,59 +188,105 @@ function getIconComponent(iconName: string): React.ComponentType<{ className?: s
   return ICON_MAP[normalized] || FiCode;
 }
 
+function wrap(min: number, max: number, v: number): number {
+  const rangeSize = max - min;
+  return ((((v - min) % rangeSize) + rangeSize) % rangeSize) + min;
+}
+
 interface MarqueeRowProps {
   items: TechStackItem[];
   direction: "left" | "right";
 }
 
 function MarqueeRow({ items, direction }: MarqueeRowProps) {
-  // 2 sets of items per track for wide-screen coverage and balanced density
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [isPaused, setIsPaused] = useState(false);
+
+  // 2 sets of items per half-track for wide-screen coverage
   const baseSet = [...items, ...items];
-  const animationClass =
-    direction === "left" ? "animate-marquee-left" : "animate-marquee-right";
+  const baseVelocity = direction === "left" ? -1.8 : 1.8;
+
+  const baseX = useMotionValue(0);
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, {
+    damping: 50,
+    stiffness: 400,
+  });
+  const velocityFactor = useTransform(smoothVelocity, [0, 1000], [0, 4], {
+    clamp: false,
+  });
+  const skewX = useTransform(smoothVelocity, [-1500, 0, 1500], [-3.5, 0, 3.5]);
+
+  const directionFactor = useRef<number>(1);
+
+  useAnimationFrame((_, delta) => {
+    if (prefersReducedMotion || isPaused) return;
+
+    let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
+
+    const vel = velocityFactor.get();
+    if (vel < 0) {
+      directionFactor.current = -1;
+    } else if (vel > 0) {
+      directionFactor.current = 1;
+    }
+
+    moveBy += directionFactor.current * moveBy * Math.abs(vel);
+    baseX.set(wrap(-50, 0, baseX.get() + moveBy));
+  });
+
+  const x = useTransform(baseX, (v) => `${v}%`);
+
+  if (prefersReducedMotion) {
+    return (
+      <div className="relative flex flex-wrap items-center justify-center gap-10 py-6">
+        {items.map((item, idx) => {
+          const Icon = getIconComponent(item.icon);
+          return (
+            <div key={`${item.name}-${idx}`} className="flex flex-col items-center gap-2">
+              <Icon className="text-3xl sm:text-4xl text-zinc-400" />
+              <span className="text-xs font-sans text-zinc-400">{item.name}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex overflow-hidden select-none py-6 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-      <div className={`flex shrink-0 items-center gap-10 sm:gap-14 md:gap-20 pr-10 sm:pr-14 md:pr-20 ${animationClass}`}>
-        {baseSet.map((item, idx) => {
-          const Icon = getIconComponent(item.icon);
-          return (
-            <div
-              key={`a-${item.name}-${idx}`}
-              className="tech-icon-item group relative flex flex-col items-center justify-center cursor-pointer shrink-0 py-2"
-            >
-              <span className="text-zinc-500/70 group-hover:text-white transition-all duration-300 group-hover:scale-115">
-                <Icon className="text-3xl sm:text-4xl md:text-5xl transition-transform duration-300" />
-              </span>
-              <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none whitespace-nowrap text-xs sm:text-sm font-sans font-medium tracking-tight text-white drop-shadow-md z-20">
-                {item.name}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
-      <div
-        aria-hidden="true"
-        className={`flex shrink-0 items-center gap-10 sm:gap-14 md:gap-20 pr-10 sm:pr-14 md:pr-20 ${animationClass}`}
+      <motion.div
+        style={{ x, skewX }}
+        className="flex w-max will-change-transform"
       >
-        {baseSet.map((item, idx) => {
-          const Icon = getIconComponent(item.icon);
-          return (
-            <div
-              key={`b-${item.name}-${idx}`}
-              className="tech-icon-item group relative flex flex-col items-center justify-center cursor-pointer shrink-0 py-2"
-            >
-              <span className="text-zinc-500/70 group-hover:text-white transition-all duration-300 group-hover:scale-115">
-                <Icon className="text-3xl sm:text-4xl md:text-5xl transition-transform duration-300" />
-              </span>
-              <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none whitespace-nowrap text-xs sm:text-sm font-sans font-medium tracking-tight text-white drop-shadow-md z-20">
-                {item.name}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+        {[0, 1].map((halfIdx) => (
+          <div
+            key={halfIdx}
+            aria-hidden={halfIdx === 1 ? true : undefined}
+            className="flex shrink-0 items-center gap-10 sm:gap-14 md:gap-20 pr-10 sm:pr-14 md:pr-20"
+          >
+            {baseSet.map((item, idx) => {
+              const Icon = getIconComponent(item.icon);
+              return (
+                <div
+                  key={`${halfIdx}-${item.name}-${idx}`}
+                  onMouseEnter={() => setIsPaused(true)}
+                  onMouseLeave={() => setIsPaused(false)}
+                  className="tech-icon-item group relative flex flex-col items-center justify-center cursor-pointer shrink-0 py-2"
+                >
+                  <span className="text-zinc-500/70 group-hover:text-white transition-all duration-300 group-hover:scale-115">
+                    <Icon className="text-3xl sm:text-4xl md:text-5xl transition-transform duration-300" />
+                  </span>
+                  <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none whitespace-nowrap text-xs sm:text-sm font-sans font-medium tracking-tight text-white drop-shadow-md z-20">
+                    {item.name}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </motion.div>
     </div>
   );
 }

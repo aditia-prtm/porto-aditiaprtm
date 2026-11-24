@@ -134,7 +134,10 @@ export function WorkShowcase({ projects = defaultProjects }: WorkShowcaseProps) 
       {/* =========================================
           Center: 3D Curved WebGL Canvas (Reels Momentum + Magnetic Snap)
           ========================================= */}
-      <div className="absolute inset-0 z-20 w-full h-full pointer-events-auto">
+      <div
+        className="absolute inset-0 z-20 w-full h-full pointer-events-auto"
+        data-cursor-text="DRAG"
+      >
         <WorkCanvas
           projects={projects}
           activeIndex={activeIndex}

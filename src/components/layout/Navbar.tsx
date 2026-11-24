@@ -32,15 +32,18 @@ function RollingNavLink({
   href,
   label,
   prefersReducedMotion,
+  onNavigate,
 }: {
   href: string;
   label: string;
   prefersReducedMotion: boolean;
+  onNavigate?: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
 }) {
   if (prefersReducedMotion) {
     return (
       <Link
         href={href}
+        onClick={(e) => onNavigate?.(e, href)}
         className="text-sm font-medium text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full px-2.5 py-1"
       >
         {label}
@@ -56,6 +59,7 @@ function RollingNavLink({
     >
       <Link
         href={href}
+        onClick={(e) => onNavigate?.(e, href)}
         className="block px-2.5 py-1 text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full"
       >
         <div className="relative overflow-hidden leading-tight">
@@ -143,12 +147,35 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
+  const handleAnchorClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (!href.startsWith("#")) return;
+    e.preventDefault();
+    const target = document.querySelector(href) as HTMLElement | null;
+    if (!target) return;
+
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+      // Let Lenis restart after menu closes before scrolling
+      requestAnimationFrame(() => {
+        lenis?.start();
+        lenis?.scrollTo(target, { duration: 1.2 });
+      });
+    } else if (lenis) {
+      lenis.scrollTo(target, { duration: 1.2 });
+    } else {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <>
       <motion.header
         initial={prefersReducedMotion ? false : { y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.85, ease: STUDIO_EASE }}
+        transition={{ duration: 0.85, delay: 1.2, ease: STUDIO_EASE }}
         className="fixed top-0 left-0 right-0 z-50 w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between pointer-events-auto"
       >
         {/* Monogram / Brand */}
@@ -175,6 +202,7 @@ export function Navbar() {
               href={item.href}
               label={item.label}
               prefersReducedMotion={prefersReducedMotion}
+              onNavigate={handleAnchorClick}
             />
           ))}
         </nav>
@@ -266,7 +294,7 @@ export function Navbar() {
                   >
                     <Link
                       href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleAnchorClick(e, item.href)}
                       className="group inline-flex items-center text-4xl sm:text-5xl font-light tracking-tight text-white hover:text-zinc-400 transition-colors"
                     >
                       <span>{item.label}</span>

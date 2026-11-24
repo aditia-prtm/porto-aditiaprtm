@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { spaceGrotesk } from "@/lib/fonts";
 import { portfolio } from "@/data/portfolio";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
+import { NoiseOverlay } from "@/components/ui/NoiseOverlay";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { CustomCursor } from "@/components/ui/CustomCursor";
+import { Preloader } from "@/components/ui/Preloader";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -46,6 +50,10 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} h-full antialiased dark`}
     >
       <body className="min-h-full bg-[#09090b] text-[#ededed] font-sans overflow-x-clip selection:bg-white selection:text-black">
+        <Preloader />
+        <ScrollProgress />
+        <NoiseOverlay />
+        <CustomCursor />
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

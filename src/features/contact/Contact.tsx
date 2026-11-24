@@ -5,7 +5,7 @@ import { FiCheck, FiCopy, FiGithub, FiLinkedin, FiInstagram, FiMail } from "reac
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { ContactForm } from "./ContactForm";
-import { TextReveal, FadeUp, ScaleReveal } from "@/components/ui/Motion";
+import { TextReveal, FadeUp, ScaleReveal, HairlineDivider } from "@/components/ui/Motion";
 
 const SOCIAL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   github: FiGithub,
@@ -28,8 +28,9 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] border-t border-white/10 text-white"
+      className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] text-white"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <Container size="xl">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">

@@ -2,13 +2,15 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useLenis } from "lenis/react";
 import { FiArrowUpRight, FiArrowUp } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
-import { FadeUp } from "@/components/ui/Motion";
+import { FadeUp, HairlineDivider } from "@/components/ui/Motion";
 
 export function Footer() {
   const [timeString, setTimeString] = useState<string>("");
+  const lenis = useLenis();
 
   useEffect(() => {
     const updateTime = () => {
@@ -30,11 +32,31 @@ export function Footer() {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 1.3 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleAnchorClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (!href.startsWith("#")) return;
+    e.preventDefault();
+    const target = document.querySelector(href) as HTMLElement | null;
+    if (!target) return;
+    if (lenis) {
+      lenis.scrollTo(target, { duration: 1.2 });
+    } else {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   return (
-    <footer className="relative z-10 w-full bg-zinc-950 border-t border-white/10 text-white py-16 sm:py-20">
+    <footer className="relative z-10 w-full bg-zinc-950 text-white py-16 sm:py-20">
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <Container size="xl">
         <FadeUp delay={0.1}>
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-white/10">
@@ -69,7 +91,8 @@ export function Footer() {
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="text-sm text-zinc-400 hover:text-white transition-colors duration-200"
+                      onClick={(e) => handleAnchorClick(e, item.href)}
+                      className="editorial-link text-sm text-zinc-400 hover:text-white transition-colors duration-200"
                     >
                       {item.label}
                     </Link>
@@ -88,9 +111,9 @@ export function Footer() {
                   <li key={social.name}>
                     <a
                       href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1.5 group"
+                      target={social.url.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={social.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                      className="editorial-link text-sm text-zinc-400 hover:text-white transition-colors gap-1.5 group"
                     >
                       <span>{social.name}</span>
                       <span className="text-zinc-400 text-xs font-mono">

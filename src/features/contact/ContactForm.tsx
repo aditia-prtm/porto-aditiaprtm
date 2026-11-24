@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { FiCheck, FiSend } from "react-icons/fi";
+import { FiCheck, FiSend, FiMail } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
+import { portfolio } from "@/data/portfolio";
 
 export function ContactForm() {
   const [formData, setFormData] = useState({
@@ -18,12 +19,22 @@ export function ContactForm() {
     if (!formData.name || !formData.email || !formData.message) return;
 
     setLoading(true);
-    // Simulate swift submission
+
+    const subject = encodeURIComponent(
+      `Project Inquiry from ${formData.name}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\nProject Details:\n${formData.message}`
+    );
+    const mailtoUrl = `mailto:${portfolio.contact.email}?subject=${subject}&body=${body}`;
+
+    window.location.href = mailtoUrl;
+
     setTimeout(() => {
       setLoading(false);
       setSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
-    }, 600);
+    }, 400);
   };
 
   return (
@@ -34,17 +45,24 @@ export function ContactForm() {
             <FiCheck className="w-6 h-6" aria-hidden="true" />
           </div>
           <h4 className="text-xl font-semibold text-white">
-            Message received!
+            Email Draft Prepared!
           </h4>
-          <p className="text-sm text-zinc-400 max-w-xs mx-auto leading-relaxed">
-            Thank you for reaching out. I typically respond within 24 hours.
+          <p className="text-sm text-zinc-400 max-w-sm mx-auto leading-relaxed">
+            Your mail client was opened with your message. You can also write to me directly at{" "}
+            <a
+              href={`mailto:${portfolio.contact.email}`}
+              className="text-white underline underline-offset-4 hover:text-zinc-300"
+            >
+              {portfolio.contact.email}
+            </a>
+            .
           </p>
           <button
             type="button"
             onClick={() => setSubmitted(false)}
             className="text-xs font-mono text-zinc-400 underline hover:text-white cursor-pointer pt-2"
           >
-            Send another message
+            Send another inquiry
           </button>
         </div>
       ) : (
@@ -54,7 +72,7 @@ export function ContactForm() {
               htmlFor="name"
               className="block text-xs font-mono tracking-wider text-zinc-400 uppercase"
             >
-              Your Name
+              Your Name / Organization
             </label>
             <input
               id="name"
@@ -64,7 +82,7 @@ export function ContactForm() {
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, name: e.target.value }))
               }
-              placeholder="e.g. Cristiano Ronaldo"
+              placeholder="Your name or company"
               className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-zinc-600 text-sm focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/40 transition-colors"
             />
           </div>
@@ -84,7 +102,7 @@ export function ContactForm() {
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, email: e.target.value }))
               }
-              placeholder="cristiano@company.com"
+              placeholder="you@company.com"
               className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-zinc-600 text-sm focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/40 transition-colors"
             />
           </div>
@@ -104,7 +122,7 @@ export function ContactForm() {
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, message: e.target.value }))
               }
-              placeholder="Tell me about your product, project goals, and estimated launch..."
+              placeholder="Describe your project goals, scope, and target launch timeline..."
               className="w-full p-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-zinc-600 text-sm focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/40 transition-colors resize-none"
             />
           </div>
@@ -116,7 +134,7 @@ export function ContactForm() {
             disabled={loading}
             className="w-full gap-2 font-semibold"
           >
-            <span>{loading ? "Sending..." : "Send Message"}</span>
+            <span>{loading ? "Preparing Draft..." : "Send Message via Email"}</span>
             <FiSend className="w-4 h-4" aria-hidden="true" />
           </Button>
         </form>
