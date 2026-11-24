@@ -174,6 +174,39 @@ export const portfolio: Portfolio = {
     },
   ],
 
+  achievements: [
+    {
+      year: "2025",
+      title: "Runner Up - Competitive Programming SRIFOTON",
+      issuer: "Universitas Sriwijaya",
+      level: "National Level",
+    },
+    {
+      year: "2025",
+      title: "3rd Place Winner - Code League Informatics Engineering",
+      issuer: "HMIF UNSRI",
+      level: "Departmental Level",
+    },
+    {
+      year: "2024",
+      title: "7th Place Winner - OSNP Informatika",
+      issuer: "BPTI Puspresnas Kemendikbudristek",
+      level: "Provincial Level",
+    },
+    {
+      year: "2024",
+      title: "2nd Place Winner - OSNK Informatika",
+      issuer: "BPTI Puspresnas Kemendikbudristek",
+      level: "Regency Level",
+    },
+    {
+      year: "2023",
+      title: "Finalist - OSNP Informatika",
+      issuer: "BPTI Puspresnas Kemendikbudristek",
+      level: "Regency Level",
+    },
+  ],
+
   contact: {
     heading: "Let's create something memorable.",
     subheading: "Open for freelance projects and development opportunities.",

@@ -83,6 +83,14 @@ export interface Experience {
   highlights: string[];
 }
 
+export interface Achievement {
+  year: string;
+  title: string;
+  issuer: string;
+  level: string;
+  url?: string;
+}
+
 export interface Service {
   id: string;
   index: string;
@@ -122,6 +130,7 @@ export interface Portfolio {
   skills?: SkillCategory[];
   techStack: TechStackGroup;
   experience: Experience[];
+  achievements?: Achievement[];
   services?: Service[];
   contact: ContactData;
 }

@@ -13,9 +13,10 @@ import { Container } from "@/components/ui/Container";
 import { TextReveal, FadeUp, HairlineDivider, STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { FiCheck } from "react-icons/fi";
+import { AchievementsList } from "./AchievementsList";
 
 export function Experience() {
-  const { experience = [] } = portfolio;
+  const { experience = [], achievements = [] } = portfolio;
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -223,6 +224,9 @@ export function Experience() {
           </Container>
         </div>
       </div>
+
+      {/* Editorial Honors & Certifications Ledger */}
+      <AchievementsList items={achievements} />
     </section>
   );
 }
