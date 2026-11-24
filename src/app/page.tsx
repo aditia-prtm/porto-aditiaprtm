@@ -1,8 +1,8 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/features/hero";
-import { Work } from "@/features/work";
 import { About } from "@/features/about";
+import { Work } from "@/features/work";
 import { Experience } from "@/features/experience";
 import { Contact } from "@/features/contact";
 
@@ -18,11 +18,11 @@ export default function Home() {
 
         {/* 01-04 / 100% Solid Opaque Content Layer that scrolls over Hero */}
         <div className="relative z-10 w-full bg-[#09090b]">
-          {/* 01 / Selected Work Section */}
-          <Work />
-
-          {/* 02 / About & Capabilities Section */}
+          {/* 01 / About & Capabilities Section */}
           <About />
+
+          {/* 02 / Selected Work Section */}
+          <Work />
 
           {/* 03 / Experience & Journey Section */}
           <Experience />

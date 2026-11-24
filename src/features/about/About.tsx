@@ -15,7 +15,7 @@ export function About() {
   return (
     <section
       id="about"
-      className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] border-t border-white/10 text-white"
+      className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] text-white"
     >
       <Container size="xl">
         {/* Section Header */}
@@ -28,7 +28,7 @@ export function About() {
             </FadeUp>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-tight">
               <TextReveal delay={0.1} className="block">Driven by curiosity,</TextReveal>
-              <TextReveal delay={0.2} className="block">grounded in development.</TextReveal>
+              <TextReveal delay={0.2} className="block lg:ml-2">grounded in development.</TextReveal>
             </h2>
           </div>
         </div>
