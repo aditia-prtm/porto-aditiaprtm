@@ -4,10 +4,13 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { FiX, FiGithub, FiLinkedin, FiInstagram, FiMail } from "react-icons/fi";
+import { FiX, FiMenu, FiGithub, FiLinkedin, FiInstagram, FiMail } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+
+const ROLL_DURATION = 0.55;
+const STAGGER = 0.035;
 
 const SOCIAL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   github: FiGithub,
@@ -17,17 +20,103 @@ const SOCIAL_ICONS: Record<string, React.ComponentType<{ className?: string }>> 
   mail: FiMail,
 };
 
-// Easing for full-screen curtain drop
+// Easing for mobile full-screen curtain drop:
+// Fast descent through the top ~75%, then graceful deceleration over the bottom quarter
 const CURTAIN_EASE = [0.16, 1, 0.3, 1] as const;
 
+/**
+ * Text Roll / Flip Hover link (Awwwards staple).
+ * When hovered, characters slide up and out while an identical set enters smoothly from the bottom.
+ */
+function RollingNavLink({
+  href,
+  label,
+  prefersReducedMotion,
+}: {
+  href: string;
+  label: string;
+  prefersReducedMotion: boolean;
+}) {
+  if (prefersReducedMotion) {
+    return (
+      <Link
+        href={href}
+        className="text-sm font-medium text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full px-2.5 py-1"
+      >
+        {label}
+      </Link>
+    );
+  }
+
+  return (
+    <motion.div
+      initial="initial"
+      whileHover="hover"
+      className="relative overflow-hidden text-sm font-medium select-none"
+    >
+      <Link
+        href={href}
+        className="block px-2.5 py-1 text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full"
+      >
+        <div className="relative overflow-hidden leading-tight">
+          {/* Top Line: Slides up on hover */}
+          <span className="flex">
+            {label.split("").map((char, i) => (
+              <motion.span
+                key={i}
+                variants={{
+                  initial: { y: 0 },
+                  hover: { y: "-100%" },
+                }}
+                transition={{
+                  duration: ROLL_DURATION,
+                  ease: STUDIO_EASE,
+                  delay: STAGGER * i,
+                }}
+                className="inline-block"
+              >
+                {char === " " ? "\u00A0" : char}
+              </motion.span>
+            ))}
+          </span>
+
+          {/* Bottom Line: Enters from bottom on hover */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 flex text-white font-medium"
+          >
+            {label.split("").map((char, i) => (
+              <motion.span
+                key={i}
+                variants={{
+                  initial: { y: "100%" },
+                  hover: { y: 0 },
+                }}
+                transition={{
+                  duration: ROLL_DURATION,
+                  ease: STUDIO_EASE,
+                  delay: STAGGER * i,
+                }}
+                className="inline-block"
+              >
+                {char === " " ? "\u00A0" : char}
+              </motion.span>
+            ))}
+          </span>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
 export function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
   const lenis = useLenis();
 
-  // Lock background & Lenis smooth scroll when menu is open
+  // Lock background & Lenis smooth scroll when mobile menu is open
   useEffect(() => {
-    if (menuOpen) {
+    if (mobileMenuOpen) {
       lenis?.stop();
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
@@ -41,61 +130,78 @@ export function Navbar() {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
     };
-  }, [menuOpen, lenis]);
+  }, [mobileMenuOpen, lenis]);
 
   // Close on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && menuOpen) {
-        setMenuOpen(false);
+      if (e.key === "Escape" && mobileMenuOpen) {
+        setMobileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [menuOpen]);
+  }, [mobileMenuOpen]);
 
   return (
     <>
-      {/* Editorial Header (Framed Box Logo on Left, Framed MENU Button on Right) */}
       <motion.header
         initial={prefersReducedMotion ? false : { y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.85, ease: STUDIO_EASE }}
-        className="fixed top-0 left-0 right-0 z-50 w-full px-5 sm:px-10 py-5 sm:py-7 flex items-center justify-between pointer-events-auto"
+        className="fixed top-0 left-0 right-0 z-50 w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between pointer-events-auto"
       >
-        {/* Left: Logo Kotak Berbingkai (Framed Monogram) */}
-        <Link
-          href="/"
-          className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.05] border border-white/20 text-white hover:bg-white/10 hover:border-white/35 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-          aria-label={`${portfolio.profile.name} - Home`}
-        >
-          <span className="font-mono font-semibold text-lg tracking-tight">
-            A<span className="text-zinc-500">.</span>
-          </span>
-        </Link>
+        {/* Monogram / Brand */}
+        <div className="flex items-center">
+          <Link
+            href="/"
+            className="group flex items-center gap-1.5 text-2xl font-bold tracking-tight text-white hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded"
+            aria-label={`${portfolio.profile.name} - Home`}
+          >
+            <span className="font-sans font-semibold tracking-tighter text-2xl">
+              A<span className="text-zinc-500">.</span>
+            </span>
+          </Link>
+        </div>
 
-        {/* Right: Tombol MENU Berbingkai (Framed Dotted Menu Button) */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/20 text-xs font-mono tracking-widest text-white uppercase hover:bg-white/10 hover:border-white/35 active:scale-95 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-          aria-expanded={menuOpen}
-          aria-label="Open navigation menu"
+        {/* Centered Desktop Navigation with Text Roll Effect */}
+        <nav
+          aria-label="Main Navigation"
+          className="hidden md:flex items-center gap-5 lg:gap-8 absolute left-1/2 -translate-x-1/2"
         >
-          {/* MEJUMA styled dotted icon */}
-          <span className="inline-grid grid-cols-2 gap-0.5 w-2 h-2" aria-hidden="true">
-            <span className="w-0.5 h-0.5 rounded-full bg-red-400" />
-            <span className="w-0.5 h-0.5 rounded-full bg-white/80" />
-            <span className="w-0.5 h-0.5 rounded-full bg-white/80" />
-            <span className="w-0.5 h-0.5 rounded-full bg-white/80" />
-          </span>
-          <span className="font-medium text-[11px] sm:text-xs">MENU</span>
-        </button>
+          {portfolio.navigation.map((item) => (
+            <RollingNavLink
+              key={item.label}
+              href={item.href}
+              label={item.label}
+              prefersReducedMotion={prefersReducedMotion}
+            />
+          ))}
+        </nav>
+
+        {/* Right editorial dash marker / Mobile Burger Toggle */}
+        <div className="flex items-center gap-3">
+          <div
+            className="w-7 h-[2px] bg-white/70 tracking-widest hidden sm:block"
+            aria-hidden="true"
+          />
+
+          {/* Mobile menu burger button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer hover:bg-white/10 transition-colors"
+            aria-expanded={mobileMenuOpen}
+            aria-label="Open navigation menu"
+          >
+            <FiMenu className="w-5 h-5 text-white" aria-hidden="true" />
+          </button>
+        </div>
       </motion.header>
 
-      {/* Full-Screen Editorial Navigation Overlay (About / Work / Experience / Contact inside menu) */}
+      {/* Full-Screen Mobile Navigation Overlay (Walaszczyk / Awwwards Editorial Layout) */}
       <AnimatePresence>
-        {menuOpen && (
+        {mobileMenuOpen && (
           <motion.div
             initial={{ y: "-100%" }}
             animate={{ y: "0%" }}
@@ -104,17 +210,17 @@ export function Navbar() {
               duration: prefersReducedMotion ? 0.2 : 0.72,
               ease: CURTAIN_EASE,
             }}
-            className="fixed inset-0 z-[100] h-[100dvh] w-full bg-[#09090b] text-white flex flex-col justify-between overflow-hidden select-none"
+            className="md:hidden fixed inset-0 z-[100] h-[100dvh] w-full bg-[#09090b] text-white flex flex-col justify-between overflow-hidden select-none touch-none overscroll-none"
           >
             {/* Top Bar inside Menu (Logo + Close Button) */}
-            <div className="w-full px-5 sm:px-10 py-5 sm:py-7 flex items-center justify-between">
+            <div className="w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between">
               <Link
                 href="/"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.05] border border-white/20 text-white"
+                onClick={() => setMobileMenuOpen(false)}
+                className="group flex items-center gap-1.5 text-2xl font-bold tracking-tight text-white hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded"
                 aria-label={`${portfolio.profile.name} - Home`}
               >
-                <span className="font-mono font-semibold text-lg tracking-tight">
+                <span className="font-sans font-semibold tracking-tighter text-2xl">
                   A<span className="text-zinc-500">.</span>
                 </span>
               </Link>
@@ -122,21 +228,21 @@ export function Navbar() {
               {/* Close Button "X" */}
               <button
                 type="button"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-white/[0.05] border border-white/20 text-white hover:bg-white/10 hover:border-white/35 active:scale-95 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center w-11 h-11 -mr-2 text-white hover:text-zinc-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
                 aria-label="Close navigation menu"
               >
-                <FiX className="w-5 h-5" />
+                <FiX className="w-8 h-8" />
               </button>
             </div>
 
             {/* Menu Links List (Large Editorial Typography) */}
             <nav
-              aria-label="Main Navigation"
-              className="px-6 sm:px-16 flex flex-col gap-4 sm:gap-7 my-auto max-w-4xl"
+              aria-label="Mobile Navigation"
+              className="px-6 sm:px-12 flex flex-col gap-4 sm:gap-6 my-auto"
             >
               {portfolio.navigation.map((item, index) => (
-                <div key={item.label} className="overflow-hidden py-1">
+                <div key={item.label} className="overflow-hidden">
                   <motion.div
                     initial={{ y: "110%", opacity: 0 }}
                     animate={{
@@ -160,12 +266,9 @@ export function Navbar() {
                   >
                     <Link
                       href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="group inline-flex items-center gap-4 text-4xl sm:text-6xl md:text-7xl font-light tracking-tight text-white hover:text-zinc-400 transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="group inline-flex items-center text-4xl sm:text-5xl font-light tracking-tight text-white hover:text-zinc-400 transition-colors"
                     >
-                      <span className="text-xs sm:text-sm font-mono text-zinc-600 group-hover:text-zinc-400 transition-colors">
-                        0{index + 1}
-                      </span>
                       <span>{item.label}</span>
                     </Link>
                   </motion.div>
@@ -173,8 +276,8 @@ export function Navbar() {
               ))}
             </nav>
 
-            {/* Bottom Social Icons & Location */}
-            <div className="px-6 sm:px-16 pb-8 sm:pb-10 pt-6">
+            {/* Bottom Social Icons */}
+            <div className="px-6 sm:px-12 pb-10 sm:pb-12 pt-6">
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{
@@ -187,7 +290,7 @@ export function Navbar() {
                   },
                 }}
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                className="flex items-center justify-between border-t border-white/10 pt-6"
+                className="flex items-center justify-between"
               >
                 <div className="flex items-center gap-3 sm:gap-4">
                   {portfolio.socials.map((social) => {
@@ -200,9 +303,9 @@ export function Navbar() {
                         target={isMail ? undefined : "_blank"}
                         rel={isMail ? undefined : "noopener noreferrer"}
                         aria-label={social.name}
-                        className="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-zinc-300 hover:text-white hover:bg-white/15 hover:border-white/30 active:scale-95 transition-all duration-200"
+                        className="flex items-center justify-center w-11 h-11 rounded-full bg-white/5 border border-white/10 text-zinc-300 hover:text-white hover:bg-white/15 hover:border-white/30 active:scale-95 transition-all duration-200"
                       >
-                        <Icon className="w-4 h-4" />
+                        <Icon className="w-5 h-5" />
                       </a>
                     );
                   })}
