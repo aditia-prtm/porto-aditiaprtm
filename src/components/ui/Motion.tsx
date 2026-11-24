@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
-import { motion, type HTMLMotionProps } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useInView, type HTMLMotionProps } from "framer-motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { cn } from "@/lib/cn";
 
 /**
  * The signature Awwwards / Studio cubic bezier curve.
@@ -62,35 +63,72 @@ export interface TextRevealProps {
 }
 
 /**
- * Editorial title reveal.
- * Glides up with opacity smoothly without harsh overflow clipping that can cause bugs.
+ * Editorial masked title reveal.
+ * Slides text up cleanly from behind an overflow-hidden mask with subtle rotation settle.
  */
 export function TextReveal({
   children,
   delay = 0,
-  duration = 0.85,
+  duration = 0.9,
   className = "",
 }: TextRevealProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(containerRef, { once: true, amount: "some" });
 
   if (prefersReducedMotion) {
     return <span className={className}>{children}</span>;
   }
 
   return (
-    <motion.span
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{
-        duration,
-        delay,
-        ease: STUDIO_EASE,
-      }}
-      className={`inline-block ${className}`}
+    <span
+      ref={containerRef}
+      className={cn(
+        "inline-block overflow-hidden align-bottom pb-[0.1em] -mb-[0.1em]",
+        className
+      )}
     >
-      {children}
-    </motion.span>
+      <motion.span
+        initial={{ y: "110%", rotate: 1.2 }}
+        animate={isInView ? { y: "0%", rotate: 0 } : { y: "110%", rotate: 1.2 }}
+        transition={{
+          duration,
+          delay,
+          ease: STUDIO_EASE,
+        }}
+        className="inline-block origin-top-left will-change-transform"
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+/**
+ * Animated 1px editorial hairline divider that draws itself from left to right.
+ */
+export function HairlineDivider({
+  className = "",
+  delay = 0,
+}: {
+  className?: string;
+  delay?: number;
+}) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={`w-full h-px bg-white/10 ${className}`} aria-hidden="true" />;
+  }
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ scaleX: 0 }}
+      whileInView={{ scaleX: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.95, delay, ease: STUDIO_EASE }}
+      className={`w-full h-px bg-white/10 origin-left ${className}`}
+    />
   );
 }
 

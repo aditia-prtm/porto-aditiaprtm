@@ -6,6 +6,7 @@ import { portfolio } from "@/data/portfolio";
 import { HeroBackground } from "./HeroBackground";
 import { Hero3DObject } from "./Hero3DObject";
 import { Button } from "@/components/ui/Button";
+import { Magnetic } from "@/components/ui/Magnetic";
 import { STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
@@ -63,40 +64,46 @@ export function Hero() {
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.05] mb-6 sm:mb-8 text-balance">
             {Array.isArray(hero.heading) ? (
               <>
-                <motion.span
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 0.15, ease: STUDIO_EASE }}
-                  className="block"
-                >
-                  {hero.heading[0]}
-                </motion.span>
-                <motion.span
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 0.28, ease: STUDIO_EASE }}
-                  className="block text-zinc-100"
-                >
-                  {hero.heading[1]}
-                </motion.span>
+                <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+                  <motion.span
+                    initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
+                    animate={{ y: "0%", rotate: 0 }}
+                    transition={{ duration: 0.9, delay: 1.15, ease: STUDIO_EASE }}
+                    className="block origin-top-left will-change-transform"
+                  >
+                    {hero.heading[0]}
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+                  <motion.span
+                    initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
+                    animate={{ y: "0%", rotate: 0 }}
+                    transition={{ duration: 0.9, delay: 1.28, ease: STUDIO_EASE }}
+                    className="block text-zinc-100 origin-top-left will-change-transform"
+                  >
+                    {hero.heading[1]}
+                  </motion.span>
+                </span>
               </>
             ) : (
-              <motion.span
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.15, ease: STUDIO_EASE }}
-                className="block"
-              >
-                {hero.heading}
-              </motion.span>
+              <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+                <motion.span
+                  initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
+                  animate={{ y: "0%", rotate: 0 }}
+                  transition={{ duration: 0.9, delay: 1.15, ease: STUDIO_EASE }}
+                  className="block origin-top-left will-change-transform"
+                >
+                  {hero.heading}
+                </motion.span>
+              </span>
             )}
           </h1>
 
           {/* Bio Paragraph */}
           <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.42, ease: STUDIO_EASE }}
+            transition={{ duration: 0.85, delay: 1.35, ease: STUDIO_EASE }}
             className="text-base sm:text-lg md:text-xl text-white font-normal leading-relaxed max-w-xl mb-8 sm:mb-10 text-pretty"
           >
             {hero.description}
@@ -106,36 +113,40 @@ export function Hero() {
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.54, ease: STUDIO_EASE }}
+            transition={{ duration: 0.85, delay: 1.48, ease: STUDIO_EASE }}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto"
           >
-            <Button
-              href={hero.primaryCta.href}
-              variant="primary"
-              size="lg"
-              className="group w-full sm:w-auto gap-2 text-sm sm:text-base font-semibold"
-            >
-              <span>{hero.primaryCta.label}</span>
-              <span
-                aria-hidden="true"
-                className="inline-block transition-transform duration-200 group-hover:translate-x-1"
+            <Magnetic>
+              <Button
+                href={hero.primaryCta.href}
+                variant="primary"
+                size="lg"
+                className="group w-full sm:w-auto gap-2 text-sm sm:text-base font-semibold"
               >
-              </span>
-            </Button>
+                <span>{hero.primaryCta.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-200 group-hover:translate-x-1"
+                >
+                </span>
+              </Button>
+            </Magnetic>
 
-            <Button
-              href={hero.secondaryCta.href}
-              variant="secondary"
-              size="lg"
-              className="group w-full sm:w-auto gap-2 text-sm sm:text-base font-medium"
-            >
-              <span>{hero.secondaryCta.label}</span>
-              <span
-                aria-hidden="true"
-                className="inline-block transition-transform duration-200 group-hover:translate-x-1 text-zinc-400 group-hover:text-white"
+            <Magnetic>
+              <Button
+                href={hero.secondaryCta.href}
+                variant="secondary"
+                size="lg"
+                className="group w-full sm:w-auto gap-2 text-sm sm:text-base font-medium"
               >
-              </span>
-            </Button>
+                <span>{hero.secondaryCta.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="inline-block transition-transform duration-200 group-hover:translate-x-1 text-zinc-400 group-hover:text-white"
+                >
+                </span>
+              </Button>
+            </Magnetic>
           </motion.div>
         </div>
 
@@ -143,7 +154,7 @@ export function Hero() {
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.88, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 1.15, delay: 0.35, ease: STUDIO_EASE }}
+          transition={{ duration: 1.15, delay: 1.25, ease: STUDIO_EASE }}
           className="hidden lg:flex lg:col-span-5 items-center justify-center w-full h-[380px] lg:h-[450px]"
         >
           <Hero3DObject />

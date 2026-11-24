@@ -10,7 +10,7 @@ import {
 } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
-import { TextReveal, FadeUp, STUDIO_EASE } from "@/components/ui/Motion";
+import { TextReveal, FadeUp, HairlineDivider, STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { FiCheck } from "react-icons/fi";
 
@@ -58,8 +58,9 @@ export function Experience() {
   return (
     <section
       id="experience"
-      className="relative z-10 w-full bg-[#09090b] border-t border-white/10 text-white"
+      className="relative z-10 w-full bg-[#09090b] text-white"
     >
+      <HairlineDivider />
       {/* Dynamic Scroll Track: 100vh per milestone for sticky scrollytelling */}
       <div
         ref={containerRef}
@@ -166,11 +167,19 @@ export function Experience() {
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`${currentItem.company}-${activeIndex}`}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.3, ease: STUDIO_EASE }}
-                      className="w-full"
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : { opacity: 0, y: 18, clipPath: "inset(10% 0% 0% 0%)" }
+                      }
+                      animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
+                      exit={
+                        prefersReducedMotion
+                          ? undefined
+                          : { opacity: 0, y: -16, clipPath: "inset(0% 0% 10% 0%)" }
+                      }
+                      transition={{ duration: 0.42, ease: STUDIO_EASE }}
+                      className="w-full will-change-transform"
                     >
                       {/* Role Title & Organization directly at the top */}
                       <div className="mb-3 sm:mb-5">

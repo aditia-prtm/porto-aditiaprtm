@@ -3,8 +3,11 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { FiX, FiArrowUpRight, FiGithub, FiLock } from "react-icons/fi";
+import { STUDIO_EASE } from "@/components/ui/Motion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { Project } from "@/types";
 
 export interface ProjectModalProps {
@@ -15,6 +18,7 @@ export interface ProjectModalProps {
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [mounted, setMounted] = useState(false);
   const lenis = useLenis();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     setMounted(true);
@@ -53,31 +57,55 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     };
   }, [project, lenis, handleKeyDown]);
 
-  if (!mounted || !project) return null;
+  if (!mounted) return null;
 
   const modalContent = (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="project-modal-title"
-      data-lenis-prevent
-      className="fixed inset-0 z-[9999] w-screen h-[100dvh] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-xl animate-in fade-in duration-200 pointer-events-auto"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          e.stopPropagation();
-          onClose();
-        }
-      }}
-      onTouchMove={(e) => {
-        if (e.target === e.currentTarget) {
-          e.preventDefault();
-        }
-      }}
-    >
-      <div
-        className="relative w-full max-w-2xl bg-zinc-950 border border-white/15 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] animate-in zoom-in-95 duration-200 pointer-events-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          key={project.id}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-modal-title"
+          data-lenis-prevent
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: 0.3, ease: STUDIO_EASE }}
+          className="fixed inset-0 z-[9999] w-screen h-[100dvh] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-xl pointer-events-auto"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              e.stopPropagation();
+              onClose();
+            }
+          }}
+          onTouchMove={(e) => {
+            if (e.target === e.currentTarget) {
+              e.preventDefault();
+            }
+          }}
+        >
+          <motion.div
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, y: 24, scale: 0.96, clipPath: "inset(4% 0% 4% 0% round 24px)" }
+            }
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              clipPath: "inset(0% 0% 0% 0% round 24px)",
+            }}
+            exit={
+              prefersReducedMotion
+                ? undefined
+                : { opacity: 0, y: 16, scale: 0.97 }
+            }
+            transition={{ duration: 0.45, ease: STUDIO_EASE }}
+            className="relative w-full max-w-2xl bg-zinc-950 border border-white/15 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] pointer-events-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Prominent High-Contrast Close Button */}
         <button
           type="button"
@@ -196,8 +224,10 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 
   return createPortal(modalContent, document.body);
