@@ -141,9 +141,9 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
       </div>
 
       {/* Metadata */}
-      <div className="flex items-center justify-between text-xs font-mono text-zinc-400 mb-2">
+      <div className="flex items-center justify-between text-xs tracking-wider text-zinc-400 mb-2">
         <span>{project.category}</span>
-        <span>{project.year}</span>
+        <span className="font-mono">{project.year}</span>
       </div>
 
       {/* Title */}
@@ -161,7 +161,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         {project.tags.map((tag) => (
           <span
             key={tag}
-            className="inline-flex items-center text-[11px] font-mono px-2.5 py-1 rounded bg-white/5 text-zinc-300 border border-white/5"
+            className="inline-flex items-center text-[11px] px-2.5 py-1 rounded bg-white/5 text-zinc-300 border border-white/5"
           >
             {tag}
           </span>
@@ -188,7 +188,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         {project.githubUrl && (
           project.githubUrl === "private" ? (
             <span
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-500 select-none"
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-500 select-none"
               title="Private repository"
             >
               <FiLock

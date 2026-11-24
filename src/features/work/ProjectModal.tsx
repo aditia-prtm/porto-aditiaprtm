@@ -146,7 +146,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             {/* Metadata Header */}
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-[11px] font-mono tracking-widest text-zinc-400 uppercase px-2 py-0.5 rounded bg-white/5 border border-white/10">
+                <span className="text-[11px] font-medium tracking-widest text-zinc-400 uppercase px-2 py-0.5 rounded bg-white/5 border border-white/10">
                   {project.category}
                 </span>
                 {project.year && (
@@ -171,14 +171,14 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             {/* Tech Stack Chips */}
             {project.tags && project.tags.length > 0 && (
               <div className="space-y-2">
-                <span className="text-xs font-mono uppercase tracking-wider text-zinc-500">
+                <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                   Tech Stack
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-xs font-mono px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-zinc-300"
+                      className="text-xs px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-zinc-300"
                     >
                       {tag}
                     </span>
@@ -204,7 +204,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
                 {project.githubUrl && (
                   project.githubUrl === "private" ? (
-                    <span className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-mono text-zinc-500 border border-white/10 rounded-full">
+                    <span className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm text-zinc-500 border border-white/10 rounded-full">
                       <FiLock className="w-4 h-4" />
                       <span>Private Repository</span>
                     </span>
@@ -213,7 +213,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-mono text-zinc-300 hover:text-white border border-white/15 hover:border-white/30 rounded-full transition-colors active:scale-95"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm text-zinc-300 hover:text-white border border-white/15 hover:border-white/30 rounded-full transition-colors active:scale-95"
                     >
                       <FiGithub className="w-4 h-4" />
                       <span>View Source</span>

@@ -41,7 +41,7 @@ export function Timeline() {
 
             {/* Highlights */}
             <div className="pt-4 border-t border-white/10">
-              <div className="text-[11px] font-mono tracking-widest text-zinc-400 uppercase mb-3">
+              <div className="text-[11px] font-medium tracking-widest text-zinc-400 uppercase mb-3">
                 Key Contributions &amp; Achievements
               </div>
               <ul className="space-y-2">

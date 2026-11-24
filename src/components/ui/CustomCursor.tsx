@@ -110,7 +110,7 @@ export function CustomCursor() {
         }}
       >
         {cursorText && (
-          <span className="text-[10px] font-mono font-bold tracking-widest text-black uppercase">
+          <span className="text-[10px] font-sans font-bold tracking-widest text-black uppercase">
             {cursorText}
           </span>
         )}

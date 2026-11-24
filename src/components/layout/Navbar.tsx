@@ -339,7 +339,7 @@ export function Navbar() {
                   })}
                 </div>
 
-                <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest hidden sm:block">
+                <span className="text-xs tracking-widest text-zinc-500 uppercase hidden sm:block">
                   {portfolio.profile.location}
                 </span>
               </motion.div>

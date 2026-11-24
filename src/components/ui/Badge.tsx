@@ -18,7 +18,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 px-3 py-1 text-xs font-mono tracking-wider uppercase rounded-full select-none",
+        "inline-flex items-center gap-2 px-3 py-1 text-xs font-sans font-medium tracking-wider uppercase rounded-full select-none",
         variant === "default" &&
           "bg-white/5 text-zinc-300 border border-white/10 backdrop-blur-sm",
         variant === "outline" &&

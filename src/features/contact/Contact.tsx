@@ -57,7 +57,7 @@ export function Contact() {
 
               {/* Interactive Copy Email Pill */}
               <div className="space-y-2">
-                <span className="text-xs font-mono tracking-wider text-zinc-400 uppercase block">
+                <span className="text-xs font-medium tracking-wider text-zinc-400 uppercase block">
                   Direct Inbox
                 </span>
                 <div className="flex items-center gap-3 flex-wrap">
@@ -71,7 +71,7 @@ export function Contact() {
                   <button
                     type="button"
                     onClick={copyEmail}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-white/30 text-xs font-mono text-zinc-300 hover:text-white transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-white/30 text-xs text-zinc-300 hover:text-white transition-all cursor-pointer"
                     aria-label="Copy email address to clipboard"
                   >
                     {copied ? (
@@ -92,7 +92,7 @@ export function Contact() {
 
             {/* Location & Socials */}
             <div className="pt-6 border-t border-white/10 space-y-4">
-              <div className="text-xs font-mono text-zinc-400 space-y-1">
+              <div className="text-xs tracking-wide text-zinc-400 space-y-1">
                 <div>LOCATION: {contact.location}</div>
                 <div>TIMEZONE: {contact.timezone}</div>
               </div>
