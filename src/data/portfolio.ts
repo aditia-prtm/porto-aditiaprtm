@@ -64,7 +64,7 @@ export const portfolio: Portfolio = {
 
   socials: [
     { name: "GitHub", url: "https://github.com/aditia-prtm", handle: "@aditia-prtm" },
-    { name: "LinkedIn", url: "https://www.linkedin.com/in/m-aditia-putra-pratama-a3b0bb376/", handle: "in/m-aditia-putra-pratama" },
+    { name: "LinkedIn", url: "https://www.linkedin.com/in/m-aditia-putra-pratama-a3b0bb376/", handle: "m-aditia-putra-pratama" },
     { name: "Instagram", url: "https://www.instagram.com/adtxprtm_", handle: "@adtxprtm_" },
     { name: "Email", url: "mailto:mhdaditiapratama268@gmail.com", handle: "mhdaditiapratama268@gmail.com" },
   ],
