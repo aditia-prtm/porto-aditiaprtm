@@ -209,15 +209,6 @@ export function Navbar() {
 
         {/* Right availability indicator / Mobile Burger Toggle */}
         <div className="flex items-center gap-3">
-          <Link
-            href="#contact"
-            onClick={(e) => handleAnchorClick(e, "#contact")}
-            className="hidden sm:inline-flex items-center gap-2 text-[11px] font-medium tracking-widest uppercase text-zinc-300 hover:text-white transition-colors"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-            <span>Available</span>
-          </Link>
-
           {/* Mobile menu burger button */}
           <button
             type="button"

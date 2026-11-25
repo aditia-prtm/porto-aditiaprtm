@@ -74,11 +74,6 @@ export function Footer() {
               <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
                 {portfolio.profile.bio}
               </p>
-              <div className="pt-2 flex items-center gap-2 text-xs text-zinc-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                <span>{portfolio.profile.location}</span>
-                {timeString && <span className="font-mono tabular-nums text-zinc-400">· {timeString}</span>}
-              </div>
             </div>
 
             {/* Col 2: Navigation Links */}
@@ -156,7 +151,7 @@ export function Footer() {
           aria-hidden="true"
           className="mt-12 sm:mt-16 pt-6 border-t border-white/5 overflow-hidden select-none"
         >
-          <div className="text-[11.5vw] sm:text-[10.8vw] font-bold tracking-tighter leading-[0.82] text-white/[0.06] hover:text-white/[0.11] transition-colors duration-500 text-center uppercase whitespace-nowrap">
+          <div className="text-[11.5vw] sm:text-[10.5vw] font-bold tracking-tighter leading-[0.82] text-white/[0.06] hover:text-white/[0.11] transition-colors duration-500 text-center uppercase whitespace-nowrap">
             {portfolio.profile.name}
           </div>
         </div>
