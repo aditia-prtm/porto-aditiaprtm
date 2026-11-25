@@ -74,16 +74,11 @@ export function Footer() {
               <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
                 {portfolio.profile.bio}
               </p>
-              <div className="pt-2 flex items-center gap-2 text-xs font-mono text-zinc-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                <span>{portfolio.profile.location}</span>
-                {timeString && <span className="text-zinc-400">· {timeString}</span>}
-              </div>
             </div>
 
             {/* Col 2: Navigation Links */}
             <div className="md:col-span-3 space-y-3">
-              <div className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
+              <div className="text-xs tracking-widest text-zinc-400 uppercase font-medium">
                 Navigation
               </div>
               <ul className="space-y-2">
@@ -103,7 +98,7 @@ export function Footer() {
 
             {/* Col 3: Socials & Connect */}
             <div className="md:col-span-4 space-y-3">
-              <div className="text-xs font-mono tracking-widest text-zinc-400 uppercase">
+              <div className="text-xs tracking-widest text-zinc-400 uppercase font-medium">
                 Connect
               </div>
               <ul className="space-y-2">
@@ -116,7 +111,7 @@ export function Footer() {
                       className="editorial-link text-sm text-zinc-400 hover:text-white transition-colors gap-1.5 group"
                     >
                       <span>{social.name}</span>
-                      <span className="text-zinc-400 text-xs font-mono">
+                      <span className="text-zinc-500 text-xs">
                         {social.handle}
                       </span>
                       <FiArrowUpRight
@@ -132,7 +127,7 @@ export function Footer() {
         </FadeUp>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-400">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
           <div>
             © 2026 {portfolio.profile.name}. All rights reserved.
           </div>
@@ -149,6 +144,16 @@ export function Footer() {
               aria-hidden="true"
             />
           </button>
+        </div>
+
+        {/* Oversized Editorial Wordmark */}
+        <div
+          aria-hidden="true"
+          className="mt-12 sm:mt-16 pt-6 border-t border-white/5 overflow-hidden select-none"
+        >
+          <div className="text-[11.5vw] sm:text-[10.5vw] font-bold tracking-tighter leading-[0.82] text-white/[0.06] hover:text-white/[0.11] transition-colors duration-500 text-center uppercase whitespace-nowrap">
+            {portfolio.profile.name}
+          </div>
         </div>
       </Container>
     </footer>

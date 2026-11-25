@@ -40,7 +40,7 @@ export const portfolio: Portfolio = {
     label: "Frontend Developer, based in Palembang, Indonesia",
     heading: "Aditia Pratama",
     description:
-      "Frontend developer crafting interactive, high-performance web experiences — exploring the intersection of modern interfaces and Artificial Intelligence.",
+      "Frontend developer crafting interactive, high-performance web experiences and exploring the intersection of modern interfaces with Artificial Intelligence.",
     primaryCta: { label: "View my work", href: "#work" },
     secondaryCta: { label: "Get in touch", href: "#contact" },
   },
@@ -48,12 +48,11 @@ export const portfolio: Portfolio = {
   about: {
     paragraphs: [
       "Based in Palembang, I specialize in engineering modern web applications with deliberate user experience, refined motion, and scalable frontend architectures.",
-      "My core focus centers on building type-safe applications with Next.js, React, and TypeScript, backed by Supabase and cloud tooling — while actively exploring practical implementations of Artificial Intelligence and Machine Learning.",
+      "My core focus centers on building type-safe applications with Next.js, React, and TypeScript, backed by Supabase and cloud tooling, while actively exploring practical implementations of Artificial Intelligence and Machine Learning.",
       "Currently pursuing Informatics Engineering at Universitas Sriwijaya (UNSRI), I actively contribute to campus tech organizations and platforms, from national informatics competition systems to civic reporting applications.",
     ],
     philosophy: {
       quote: "Don't be a know-it-all. Be a learn-it-all.",
-      author: "Satya Nadella",
     },
     stats: [
       { label: "FOCUS", value: "Frontend Development" },
@@ -172,6 +171,41 @@ export const portfolio: Portfolio = {
         "Developed the secure authentication module and integrated smooth UI animations to elevate the overall user experience.",
         "Resolved complex layout bugs and cross-device responsiveness issues, ensuring seamless platform performance on all screen sizes."
       ],
+    },
+  ],
+
+  achievements: [
+    {
+      year: "2025",
+      title: "Runner Up - Competitive Programming SRIFOTON",
+      issuer: "Universitas Sriwijaya",
+      level: "National Level",
+      category: "honor",
+      image: "/certificates/srifoton25.webp",
+    },
+    {
+      year: "2025",
+      title: "3rd Place Winner - Code League Informatics Engineering",
+      issuer: "HMIF UNSRI",
+      level: "Departmental Level",
+      category: "honor",
+      image: "/certificates/code-league.webp",
+    },
+    {
+      year: "2024",
+      title: "7th Place Winner - OSNP Informatika",
+      issuer: "BPTI Puspresnas Kemendikbudristek",
+      level: "Provincial Level",
+      category: "honor",
+      image: "/certificates/7th-osnp.webp",
+    },
+    {
+      year: "2023",
+      title: "Finalist - OSNP Informatika",
+      issuer: "BPTI Puspresnas Kemendikbudristek",
+      level: "Province Level",
+      category: "honor",
+      image: "/certificates/finalist-osnp.webp",
     },
   ],
 

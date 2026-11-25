@@ -13,9 +13,10 @@ import { Container } from "@/components/ui/Container";
 import { TextReveal, FadeUp, HairlineDivider, STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { FiCheck } from "react-icons/fi";
+import { AchievementsList } from "./AchievementsList";
 
 export function Experience() {
-  const { experience = [] } = portfolio;
+  const { experience = [], achievements = [] } = portfolio;
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -88,7 +89,7 @@ export function Experience() {
             <div className="flex items-start gap-6 sm:gap-10 md:gap-16 lg:gap-24 w-full">
               {/* Left Column: Progress Rail with Dynamic Dots & Lines */}
               <div className="w-14 sm:w-16 md:w-64 lg:w-72 shrink-0 flex flex-col pt-1">
-                <div className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-zinc-500 mb-4 hidden md:block">
+                <div className="text-[10px] sm:text-xs font-medium uppercase tracking-widest text-zinc-500 mb-4 hidden md:block">
                   Timeline Progress
                 </div>
 
@@ -199,7 +200,7 @@ export function Experience() {
                       {/* Highlights */}
                       {currentItem.highlights && currentItem.highlights.length > 0 && (
                         <div className="pt-4 sm:pt-5 border-t border-white/10 max-w-3xl">
-                          <div className="text-[11px] sm:text-xs font-mono tracking-widest text-zinc-400 uppercase mb-3 sm:mb-3.5">
+                          <div className="text-[11px] sm:text-xs font-medium tracking-widest text-zinc-400 uppercase mb-3 sm:mb-3.5">
                             Key Contributions &amp; Achievements
                           </div>
                           <ul className="space-y-2 sm:space-y-2.5">
@@ -223,6 +224,9 @@ export function Experience() {
           </Container>
         </div>
       </div>
+
+      {/* Editorial Honors & Certifications Ledger */}
+      <AchievementsList items={achievements} />
     </section>
   );
 }

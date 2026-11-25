@@ -176,7 +176,7 @@ export function Navbar() {
         initial={prefersReducedMotion ? false : { y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.85, delay: 1.2, ease: STUDIO_EASE }}
-        className="fixed top-0 left-0 right-0 z-50 w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between pointer-events-auto"
+        className="fixed top-0 left-0 right-0 z-50 w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between pointer-events-auto mix-blend-difference"
       >
         {/* Monogram / Brand */}
         <div className="flex items-center">
@@ -207,13 +207,8 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Right editorial dash marker / Mobile Burger Toggle */}
+        {/* Right availability indicator / Mobile Burger Toggle */}
         <div className="flex items-center gap-3">
-          <div
-            className="w-7 h-[2px] bg-white/70 tracking-widest hidden sm:block"
-            aria-hidden="true"
-          />
-
           {/* Mobile menu burger button */}
           <button
             type="button"
@@ -339,7 +334,7 @@ export function Navbar() {
                   })}
                 </div>
 
-                <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest hidden sm:block">
+                <span className="text-xs tracking-widest text-zinc-500 uppercase hidden sm:block">
                   {portfolio.profile.location}
                 </span>
               </motion.div>

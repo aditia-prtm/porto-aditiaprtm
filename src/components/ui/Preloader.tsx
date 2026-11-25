@@ -63,12 +63,9 @@ export function Preloader() {
           className="fixed inset-0 z-[10000] flex flex-col justify-between bg-[#09090b] text-white px-6 sm:px-12 py-8 sm:py-12 select-none pointer-events-auto"
         >
           {/* Top Monogram & Status */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-baseline">
             <span className="font-sans font-semibold tracking-tighter text-2xl">
               A<span className="text-zinc-500">.</span>
-            </span>
-            <span className="text-[11px] font-mono tracking-widest text-zinc-500 uppercase">
-              Portfolio &apos;26
             </span>
           </div>
 
@@ -80,19 +77,16 @@ export function Preloader() {
                 style={{ width: `${count}%` }}
               />
             </div>
-            <div className="w-full flex items-center justify-between text-[11px] font-mono tracking-widest text-zinc-400 uppercase">
+            <div className="w-full flex items-center justify-between text-[11px] font-sans tracking-widest text-zinc-400 uppercase">
               <span>Loading Experience</span>
-              <span className="tabular-nums text-white">
+              <span className="font-mono tabular-nums text-white">
                 {String(count).padStart(2, "0")}%
               </span>
             </div>
           </div>
 
           {/* Bottom Oversized Counter */}
-          <div className="flex items-end justify-between">
-            <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
-              Aditia Pratama
-            </span>
+          <div className="flex items-end justify-end">
             <span className="text-5xl sm:text-7xl font-light tracking-tighter tabular-nums leading-none text-white">
               {String(count).padStart(3, "0")}
             </span>

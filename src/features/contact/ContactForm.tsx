@@ -60,7 +60,7 @@ export function ContactForm() {
           <button
             type="button"
             onClick={() => setSubmitted(false)}
-            className="text-xs font-mono text-zinc-400 underline hover:text-white cursor-pointer pt-2"
+            className="text-xs text-zinc-400 underline hover:text-white cursor-pointer pt-2"
           >
             Send another inquiry
           </button>
@@ -70,7 +70,7 @@ export function ContactForm() {
           <div className="space-y-2">
             <label
               htmlFor="name"
-              className="block text-xs font-mono tracking-wider text-zinc-400 uppercase"
+              className="block text-xs font-medium tracking-wider text-zinc-400 uppercase"
             >
               Your Name / Organization
             </label>
@@ -90,7 +90,7 @@ export function ContactForm() {
           <div className="space-y-2">
             <label
               htmlFor="email"
-              className="block text-xs font-mono tracking-wider text-zinc-400 uppercase"
+              className="block text-xs font-medium tracking-wider text-zinc-400 uppercase"
             >
               Email Address
             </label>
@@ -110,7 +110,7 @@ export function ContactForm() {
           <div className="space-y-2">
             <label
               htmlFor="message"
-              className="block text-xs font-mono tracking-wider text-zinc-400 uppercase"
+              className="block text-xs font-medium tracking-wider text-zinc-400 uppercase"
             >
               Project Details &amp; Timeline
             </label>

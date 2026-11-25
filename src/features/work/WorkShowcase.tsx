@@ -158,7 +158,7 @@ export function WorkShowcase({ projects = defaultProjects }: WorkShowcaseProps) 
         {/* Top Header: Eyebrow, Big Project Title, and Category Subtitle */}
         <div className="flex flex-col items-center text-center pointer-events-none select-none px-4 mb-3 sm:mb-5">
           {/* Eyebrow Label (>= 11px per mobile specification) */}
-          <span className="text-[11px] sm:text-xs font-mono tracking-widest text-zinc-400 uppercase mb-1 sm:mb-1.5 font-medium">
+          <span className="text-[11px] sm:text-xs font-sans tracking-widest text-zinc-400 uppercase mb-1 sm:mb-1.5 font-medium">
             SELECTED WORK
           </span>
 
