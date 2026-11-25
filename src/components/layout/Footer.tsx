@@ -150,6 +150,16 @@ export function Footer() {
             />
           </button>
         </div>
+
+        {/* Oversized Editorial Wordmark */}
+        <div
+          aria-hidden="true"
+          className="mt-12 sm:mt-16 pt-6 border-t border-white/5 overflow-hidden select-none"
+        >
+          <div className="text-[11.5vw] sm:text-[10.8vw] font-bold tracking-tighter leading-[0.82] text-white/[0.06] hover:text-white/[0.11] transition-colors duration-500 text-center uppercase whitespace-nowrap">
+            {portfolio.profile.name}
+          </div>
+        </div>
       </Container>
     </footer>
   );

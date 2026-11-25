@@ -88,6 +88,8 @@ export interface Achievement {
   title: string;
   issuer: string;
   level: string;
+  category?: "honor" | "certification";
+  image?: string;
   url?: string;
 }
 
