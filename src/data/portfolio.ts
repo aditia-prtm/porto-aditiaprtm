@@ -203,7 +203,7 @@ export const portfolio: Portfolio = {
       year: "2023",
       title: "Finalist - OSNP Informatika",
       issuer: "BPTI Puspresnas Kemendikbudristek",
-      level: "Province Level",
+      level: "Provincial Level",
       category: "honor",
       image: "/certificates/finalist-osnp.webp",
     },

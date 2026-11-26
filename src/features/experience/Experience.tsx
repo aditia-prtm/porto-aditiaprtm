@@ -29,8 +29,14 @@ export function Experience() {
     offset: ["start start", "end end"],
   });
 
-  // Scale line fill smoothly from 0 to 1
-  const progressLineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  // Scale line fill so it reaches each milestone dot right as that milestone activates
+  const lastThreshold =
+    totalMilestones > 1 ? (totalMilestones - 1) / totalMilestones : 1;
+  const progressLineScale = useTransform(
+    scrollYProgress,
+    [0, lastThreshold],
+    [0, 1]
+  );
 
   // Reactive index update proportional to the total number of milestones
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
@@ -48,7 +54,13 @@ export function Experience() {
   const scrollToMilestone = (idx: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const targetScrollY = window.scrollY + rect.top + idx * window.innerHeight;
+    const scrollableDistance = Math.max(
+      containerRef.current.offsetHeight - window.innerHeight,
+      0
+    );
+    const targetProgress = totalMilestones > 1 ? idx / totalMilestones : 0;
+    const targetScrollY =
+      window.scrollY + rect.top + targetProgress * scrollableDistance;
     window.scrollTo({ top: targetScrollY, behavior: "smooth" });
   };
 
