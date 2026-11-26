@@ -148,10 +148,6 @@ export function AchievementsList({ items }: AchievementsListProps) {
                 })}
               </div>
             )}
-
-            <span className="text-xs font-mono tracking-widest text-zinc-500 uppercase tabular-nums">
-              {String(filteredItems.length).padStart(2, "0")} Records
-            </span>
           </div>
         </FadeUp>
 

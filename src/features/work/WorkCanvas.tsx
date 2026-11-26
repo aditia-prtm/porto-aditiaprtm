@@ -200,6 +200,29 @@ export function WorkCanvas({
     const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
     const textureLoader = new THREE.TextureLoader();
     const meshes: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>[] = [];
+    const slideTextures: THREE.Texture[][] = projects.map(() => []);
+    const slideFrameIndices: number[] = projects.map(() => 0);
+    const slideElapsed: number[] = projects.map(() => 0);
+
+    const configureTexture = (loadedTex: THREE.Texture) => {
+      // NoColorSpace passes raw bytes directly without linear gamma conversion
+      loadedTex.colorSpace = THREE.NoColorSpace;
+      loadedTex.generateMipmaps = true;
+      loadedTex.minFilter = THREE.LinearMipmapLinearFilter;
+      loadedTex.magFilter = THREE.LinearFilter;
+      loadedTex.anisotropy = maxAnisotropy;
+    };
+
+    const applyTextureToMesh = (
+      mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>,
+      tex: THREE.Texture
+    ) => {
+      mesh.material.uniforms.uTexture.value = tex;
+      const img = tex.image as { width?: number; height?: number } | undefined;
+      if (img && img.width && img.height) {
+        mesh.material.uniforms.uImageRes.value.set(img.width, img.height);
+      }
+    };
 
     // Fallback neutral 1x1 canvas texture
     const fallbackCanvas = document.createElement("canvas");
@@ -250,44 +273,46 @@ export function WorkCanvas({
       scene.add(mesh);
       meshes.push(mesh);
 
-      // Preload texture: TextureLoader with NoColorSpace so raw texel sRGB colors pass 1:1 straight to framebuffer
-      const isMobile = (container.clientWidth || window.innerWidth) < 768;
-      const imageCandidates = [
-        isMobile && project.imageMobile,
-        isMobile && `/work/${project.slug}-m.webp`,
-        `/work/${project.slug}.webp`,
-        project.image,
-      ].filter(Boolean) as string[];
-
-      const loadFirstValidImage = (candidateIndex: number) => {
-        if (candidateIndex >= imageCandidates.length) return;
-        const src = imageCandidates[candidateIndex];
-
-        textureLoader.load(
-          src,
-          (loadedTex) => {
-            // MASALAH 1: NoColorSpace passes raw bytes directly without linear gamma conversion
-            loadedTex.colorSpace = THREE.NoColorSpace;
-            loadedTex.generateMipmaps = true;
-            loadedTex.minFilter = THREE.LinearMipmapLinearFilter;
-            loadedTex.magFilter = THREE.LinearFilter;
-            loadedTex.anisotropy = maxAnisotropy;
-
-            material.uniforms.uTexture.value = loadedTex;
-
-            const img = loadedTex.image;
-            if (img && img.width && img.height) {
-              material.uniforms.uImageRes.value.set(img.width, img.height);
+      // Preload gallery textures if provided, otherwise fall back to single candidate
+      if (project.gallery && project.gallery.length > 0) {
+        project.gallery.forEach((src, frameIdx) => {
+          textureLoader.load(src, (loadedTex) => {
+            configureTexture(loadedTex);
+            slideTextures[idx][frameIdx] = loadedTex;
+            if (frameIdx === 0) {
+              applyTextureToMesh(mesh, loadedTex);
             }
-          },
-          undefined,
-          () => {
-            loadFirstValidImage(candidateIndex + 1);
-          }
-        );
-      };
+          });
+        });
+      } else {
+        const isMobile = (container.clientWidth || window.innerWidth) < 768;
+        const imageCandidates = [
+          isMobile && project.imageMobile,
+          isMobile && `/work/${project.slug}-m.webp`,
+          `/work/${project.slug}.webp`,
+          project.image,
+        ].filter(Boolean) as string[];
 
-      loadFirstValidImage(0);
+        const loadFirstValidImage = (candidateIndex: number) => {
+          if (candidateIndex >= imageCandidates.length) return;
+          const src = imageCandidates[candidateIndex];
+
+          textureLoader.load(
+            src,
+            (loadedTex) => {
+              configureTexture(loadedTex);
+              slideTextures[idx][0] = loadedTex;
+              applyTextureToMesh(mesh, loadedTex);
+            },
+            undefined,
+            () => {
+              loadFirstValidImage(candidateIndex + 1);
+            }
+          );
+        };
+
+        loadFirstValidImage(0);
+      }
     });
 
     const raycaster = new THREE.Raycaster();
@@ -295,6 +320,7 @@ export function WorkCanvas({
 
     // 3. Render Tick via gsap.ticker (Frame-rate independent target-and-follow damping)
     let lastActiveIdx = ((Math.round(stateRef.current.target) % totalProjects) + totalProjects) % totalProjects;
+    const DEFAULT_FLIPBOOK_INTERVAL = 0.45; // fallback seconds per frame
 
     const renderTick = (_time: number, deltaTime: number) => {
       if (!stateRef.current.isVisible) return;
@@ -320,6 +346,29 @@ export function WorkCanvas({
       if (currentNormalizedIdx !== lastActiveIdx) {
         lastActiveIdx = currentNormalizedIdx;
         onActiveIndexChangeRef.current(currentNormalizedIdx);
+      }
+
+      // Cycle gallery frames independently per project based on project.galleryInterval
+      if (!prefersReducedMotion && !state.isDragging) {
+        for (let i = 0; i < meshes.length; i++) {
+          const textures = slideTextures[i];
+          if (!textures || textures.length <= 1) continue;
+
+          const interval = Math.max(
+            0.05,
+            projects[i].galleryInterval ?? DEFAULT_FLIPBOOK_INTERVAL
+          );
+          slideElapsed[i] += dt;
+          if (slideElapsed[i] >= interval) {
+            slideElapsed[i] -= interval;
+            const nextFrame = (slideFrameIndices[i] + 1) % textures.length;
+            const nextTex = textures[nextFrame];
+            if (nextTex) {
+              slideFrameIndices[i] = nextFrame;
+              applyTextureToMesh(meshes[i], nextTex);
+            }
+          }
+        }
       }
 
       const layout = layoutRef.current;
@@ -630,6 +679,10 @@ export function WorkCanvas({
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("orientationchange", handleResize);
+
+      slideTextures.forEach((textures) => {
+        textures.forEach((tex) => tex?.dispose());
+      });
 
       meshes.forEach((mesh) => {
         mesh.geometry.dispose();

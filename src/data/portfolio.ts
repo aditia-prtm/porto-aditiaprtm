@@ -8,7 +8,7 @@ export const portfolio: Portfolio = {
     bio: "Informatics Engineering student at Universitas Sriwijaya (UNSRI) crafting responsive web applications, interactive interfaces, and modern frontend solutions.",
     email: "mhdaditiapratama268@gmail.com",
     availability: "Available for select freelance & full-time roles",
-    resumeUrl: "/cv.pdf",
+    resumeUrl: "/CV M. Aditia Putra Pratama.pdf",
   },
 
   seo: {
@@ -203,7 +203,7 @@ export const portfolio: Portfolio = {
       year: "2023",
       title: "Finalist - OSNP Informatika",
       issuer: "BPTI Puspresnas Kemendikbudristek",
-      level: "Province Level",
+      level: "Provincial Level",
       category: "honor",
       image: "/certificates/finalist-osnp.webp",
     },
