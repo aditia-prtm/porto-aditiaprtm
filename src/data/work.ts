@@ -4,6 +4,7 @@ export interface WorkProject extends Project {
   slug: string;
   href: string;
   imageMobile?: string;
+  galleryInterval?: number; // seconds per frame, default 0.45
   focus?: [number, number]; // [x, y] in 0..1, default [0.5, 0.35]
 }
 
@@ -19,6 +20,13 @@ export const workProjects: WorkProject[] = [
     tags: ["Next.js", "Supabase", "GROQ API", "TypeScript", "Tailwind CSS"],
     image: "/work/Srifoton.png",
     imageMobile: "/work/srifoton-m.webp",
+    gallery: [
+      "/work/srifoton/1_srifoton.png",
+      "/work/srifoton/2_srifoton.png",
+      "/work/srifoton/3_srifoton.png",
+      "/work/srifoton/4_srifoton.png",
+    ],
+    galleryInterval: 1,
     focus: [0.5, 0.35],
     href: "https://srifoton.hmifunsri.com",
     liveUrl: "https://srifoton.hmifunsri.com",
@@ -36,6 +44,13 @@ export const workProjects: WorkProject[] = [
     tags: ["React.js", "Leaflet API", "TypeScript", "Supabase", "Tailwind CSS"],
     image: "/work/laporunsri.png",
     imageMobile: "/work/laporunsri-m.webp",
+    gallery: [
+      "/work/laporunsri/1_laporunsri.png",
+      "/work/laporunsri/2_laporunsri.png",
+      "/work/laporunsri/3_laporunsri.png",
+      "/work/laporunsri/4_laporunsri.png",
+    ],
+    galleryInterval: 0.9,
     focus: [0.5, 0.35],
     href: "https://lapor-unsri.vercel.app",
     liveUrl: "https://lapor-unsri.vercel.app",
@@ -53,6 +68,13 @@ export const workProjects: WorkProject[] = [
     tags: ["React.js", "Leaflet API", "TypeScript", "Tailwind CSS"],
     image: "/work/tourkampus.png",
     imageMobile: "/work/tourkampus-m.webp",
+    gallery: [
+      "/work/tourkampus/1_tourkampus.png",
+      "/work/tourkampus/2_tourkampus.png",
+      "/work/tourkampus/3_tourkampus.png",
+      "/work/tourkampus/4_tourkampus.png",
+    ],
+    galleryInterval: 0.75,
     focus: [0.5, 0.35],
     href: "https://tour-kampus.vercel.app",
     liveUrl: "https://tour-kampus.vercel.app",

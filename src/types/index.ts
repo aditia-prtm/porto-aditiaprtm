@@ -53,6 +53,7 @@ export interface Project {
   description: string;
   tags: string[];
   image?: string;
+  gallery?: string[];
   liveUrl?: string;
   githubUrl?: string;
   featured?: boolean;
