@@ -7,6 +7,7 @@ import { FiArrowUpRight, FiArrowUp } from "react-icons/fi";
 import { portfolio } from "@/data/portfolio";
 import { Container } from "@/components/ui/Container";
 import { FadeUp, HairlineDivider } from "@/components/ui/Motion";
+import { VelocityMarquee } from "@/components/ui/VelocityMarquee";
 
 export function Footer() {
   const [timeString, setTimeString] = useState<string>("");
@@ -146,14 +147,23 @@ export function Footer() {
           </button>
         </div>
 
-        {/* Oversized Editorial Wordmark */}
+        {/* Oversized Velocity-Reactive Looping Wordmark */}
         <div
           aria-hidden="true"
-          className="mt-12 sm:mt-16 pt-6 border-t border-white/5 overflow-hidden select-none"
+          className="mt-12 sm:mt-16 pt-6 border-t border-white/5 select-none"
         >
-          <div className="text-[11.5vw] sm:text-[10.5vw] font-bold tracking-tighter leading-[0.82] text-white/[0.06] hover:text-white/[0.11] transition-colors duration-500 text-center uppercase whitespace-nowrap">
-            {portfolio.profile.name}
-          </div>
+          <VelocityMarquee baseVelocity={-2.0} skewDeg={2.5} className="py-2">
+            <div className="flex items-center gap-8 sm:gap-14 pr-8 sm:pr-14">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="text-[11.5vw] sm:text-[10.5vw] font-bold tracking-tighter leading-[0.85] text-white/[0.06] hover:text-white/[0.11] transition-colors duration-500 uppercase whitespace-nowrap"
+                >
+                  {portfolio.profile.name}
+                </span>
+              ))}
+            </div>
+          </VelocityMarquee>
         </div>
       </Container>
     </footer>
