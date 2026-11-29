@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import { HeroBackground } from "./HeroBackground";
@@ -14,12 +14,20 @@ export function Hero() {
   const { hero } = portfolio;
   const prefersReducedMotion = usePrefersReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
+  const [heroHeight, setHeroHeight] = useState(800);
 
-  // Parallax scroll tracking: tracks hero scrolling out of view as Work overlays it
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
+  useEffect(() => {
+    const updateHeight = () => {
+      setHeroHeight(heroRef.current?.offsetHeight || window.innerHeight);
+    };
+    updateHeight();
+    window.addEventListener("resize", updateHeight);
+    return () => window.removeEventListener("resize", updateHeight);
+  }, []);
+
+  // Track window scrollY against Hero's height directly to avoid sticky offsetTop re-measurement jitter
+  const { scrollY } = useScroll();
+  const scrollYProgress = useTransform(scrollY, [0, heroHeight], [0, 1], { clamp: true });
 
   // Parallax effects: hero recedes gracefully into depth as Work slides over it
   const parallaxScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
@@ -51,12 +59,12 @@ export function Hero() {
           prefersReducedMotion
             ? undefined
             : {
-                scale: parallaxScale,
-                opacity: parallaxOpacity,
-                y: parallaxY,
-              }
+              scale: parallaxScale,
+              opacity: parallaxOpacity,
+              y: parallaxY,
+            }
         }
-        className="relative z-10 my-auto pt-4 sm:pt-8 pb-6 sm:pb-10 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-center"
+        className="relative z-10 my-auto pt-4 sm:pt-8 pb-6 sm:pb-10 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-center will-change-transform transform-gpu"
       >
         {/* Left Column: Heading, Bio, CTAs */}
         <div className="w-full lg:col-span-7 flex flex-col justify-center">
@@ -69,7 +77,7 @@ export function Hero() {
                     initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
                     animate={{ y: "0%", rotate: 0 }}
                     transition={{ duration: 0.9, delay: 1.15, ease: STUDIO_EASE }}
-                    className="block origin-top-left will-change-transform"
+                    className="block origin-top-left"
                   >
                     {hero.heading[0]}
                   </motion.span>
@@ -79,7 +87,7 @@ export function Hero() {
                     initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
                     animate={{ y: "0%", rotate: 0 }}
                     transition={{ duration: 0.9, delay: 1.28, ease: STUDIO_EASE }}
-                    className="block text-zinc-100 origin-top-left will-change-transform"
+                    className="block text-zinc-100 origin-top-left"
                   >
                     {hero.heading[1]}
                   </motion.span>
@@ -91,7 +99,7 @@ export function Hero() {
                   initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
                   animate={{ y: "0%", rotate: 0 }}
                   transition={{ duration: 0.9, delay: 1.15, ease: STUDIO_EASE }}
-                  className="block origin-top-left will-change-transform"
+                  className="block origin-top-left"
                 >
                   {hero.heading}
                 </motion.span>
