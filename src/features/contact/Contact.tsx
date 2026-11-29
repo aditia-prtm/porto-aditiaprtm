@@ -31,7 +31,7 @@ export function Contact() {
       className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] text-white"
     >
       <HairlineDivider className="absolute top-0 left-0 right-0" />
-      <Container size="xl">
+      <Container size="full">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>

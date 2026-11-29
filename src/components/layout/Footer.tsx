@@ -58,7 +58,7 @@ export function Footer() {
   return (
     <footer className="relative z-10 w-full bg-zinc-950 text-white py-16 sm:py-20">
       <HairlineDivider className="absolute top-0 left-0 right-0" />
-      <Container size="xl">
+      <Container size="full">
         <FadeUp delay={0.1}>
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-white/10">
             {/* Col 1: Brand & Bio */}

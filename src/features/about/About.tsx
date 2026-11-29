@@ -18,7 +18,7 @@ export function About() {
       id="about"
       className="relative z-10 w-full py-24 sm:py-32 bg-[#09090b] text-white"
     >
-      <Container size="xl">
+      <Container size="full">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 sm:mb-20">
           <div>
