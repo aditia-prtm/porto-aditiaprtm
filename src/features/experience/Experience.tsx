@@ -139,28 +139,25 @@ export function Experience() {
                         aria-label={`View Milestone ${idx + 1}: ${item.company}`}
                       >
                         <div
-                          className={`relative z-10 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all duration-300 shrink-0 ${
-                            isActive
-                              ? "bg-zinc-950 border-2 border-white shadow-[0_0_12px_rgba(255,255,255,0.4)]"
-                              : "bg-zinc-900 border border-white/20 group-hover:border-white/40"
-                          }`}
+                          className={`relative z-10 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all duration-300 shrink-0 ${isActive
+                            ? "bg-zinc-950 border-2 border-white shadow-[0_0_12px_rgba(255,255,255,0.4)]"
+                            : "bg-zinc-900 border border-white/20 group-hover:border-white/40"
+                            }`}
                         >
                           <span
-                            className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300 ${
-                              isActive
-                                ? "bg-white scale-110"
-                                : "bg-zinc-600 group-hover:bg-zinc-400"
-                            }`}
+                            className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300 ${isActive
+                              ? "bg-white scale-110"
+                              : "bg-zinc-600 group-hover:bg-zinc-400"
+                              }`}
                           />
                         </div>
                         {/* Desktop full info */}
                         <div className="hidden md:block min-w-0">
                           <div
-                            className={`text-sm lg:text-base font-semibold truncate transition-colors duration-200 ${
-                              isActive
-                                ? "text-white"
-                                : "text-zinc-500 group-hover:text-zinc-300"
-                            }`}
+                            className={`text-sm lg:text-base font-semibold truncate transition-colors duration-200 ${isActive
+                              ? "text-white"
+                              : "text-zinc-500 group-hover:text-zinc-300"
+                              }`}
                           >
                             {item.company}
                           </div>

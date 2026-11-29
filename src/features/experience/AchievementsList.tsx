@@ -101,7 +101,7 @@ export function AchievementsList({ items }: AchievementsListProps) {
       className="relative w-full bg-[#09090b] pt-4 sm:pt-8 pb-20 sm:pb-28"
       onMouseMove={handleMouseMove}
     >
-      <Container size="xl">
+      <Container size="full">
         {/* Compact Sub-block Header (seamless continuation of Experience) */}
         <FadeUp
           delay={0.05}
