@@ -79,9 +79,9 @@ export const workProjects: WorkProject[] = [
     ],
     galleryInterval: 1.05,
     focus: [0.5, 0.35],
-    href: "https://stackmatch.vercel.app",
-    liveUrl: "https://stackmatch.vercel.app",
-    githubUrl: "https://github.com/aditia-prtm/stackmatch",
+    href: "https://staackmatch.vercel.app",
+    liveUrl: "https://staackmatch.vercel.app",
+    githubUrl: "https://github.com/aditia-prtm/StackMatch",
     featured: true,
   },
   {
