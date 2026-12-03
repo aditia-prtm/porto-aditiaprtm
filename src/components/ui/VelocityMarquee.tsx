@@ -64,8 +64,6 @@ export function VelocityMarquee({
   useAnimationFrame((_, delta) => {
     if (prefersReducedMotion || isPaused) return;
 
-    let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
-
     const vel = velocityFactor.get();
     if (vel < 0) {
       directionFactor.current = -1;
@@ -73,7 +71,8 @@ export function VelocityMarquee({
       directionFactor.current = 1;
     }
 
-    moveBy += directionFactor.current * moveBy * Math.abs(vel);
+    let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
+    moveBy += moveBy * Math.abs(vel);
     baseX.set(wrap(-50, 0, baseX.get() + moveBy));
   });
 

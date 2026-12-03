@@ -161,7 +161,7 @@ export function Experience() {
                           >
                             {item.company}
                           </div>
-                          <div className="text-xs font-mono text-zinc-400 mt-0.5 truncate">
+                          <div className="text-xs font-sans text-zinc-400 mt-0.5 truncate">
                             {item.period ? item.period : ""}
                           </div>
                         </div>

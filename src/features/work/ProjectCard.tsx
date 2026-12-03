@@ -27,14 +27,14 @@ function GraphicMockup({ type }: { type: Project["previewGraphic"] }) {
               <span className="w-2 h-2 rounded-full bg-white/20" />
               <span className="w-2 h-2 rounded-full bg-white/10" />
             </div>
-            <span className="text-[10px] font-mono text-zinc-400">shader.frag</span>
+            <span className="text-[10px] font-sans text-zinc-400">shader.frag</span>
           </div>
           <div className="space-y-1.5 py-1">
             <div className="h-1.5 w-3/4 rounded bg-white/30" />
             <div className="h-1.5 w-1/2 rounded bg-white/15" />
             <div className="h-1.5 w-5/6 rounded bg-white/20" />
           </div>
-          <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400 pt-1 border-t border-white/5">
+          <div className="flex items-center justify-between text-[9px] font-sans text-zinc-400 pt-1 border-t border-white/5">
             <span>60.0 FPS</span>
             <span>4.2ms GL</span>
           </div>
@@ -48,7 +48,7 @@ function GraphicMockup({ type }: { type: Project["previewGraphic"] }) {
       <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-zinc-950/80 p-6">
         <div className="relative w-48 h-32 rounded-lg border border-white/20 bg-gradient-to-tr from-zinc-900/90 to-zinc-800/40 p-3 shadow-2xl backdrop-blur-sm flex flex-col justify-between">
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <span className="text-[10px] font-mono text-zinc-300">STREAM // ACTIVE</span>
+            <span className="text-[10px] font-sans text-zinc-300">STREAM // ACTIVE</span>
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           </div>
           <div className="flex items-end justify-between h-12 gap-1.5 px-1 py-1">
@@ -60,7 +60,7 @@ function GraphicMockup({ type }: { type: Project["previewGraphic"] }) {
               />
             ))}
           </div>
-          <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400 pt-1 border-t border-white/5">
+          <div className="flex items-center justify-between text-[9px] font-sans text-zinc-400 pt-1 border-t border-white/5">
             <span>LATENCY: 0.8ms</span>
             <span className="text-zinc-300 font-semibold">+18.4%</span>
           </div>
@@ -73,7 +73,7 @@ function GraphicMockup({ type }: { type: Project["previewGraphic"] }) {
     return (
       <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-zinc-950/80 p-6">
         <div className="relative w-48 h-32 rounded-lg border border-white/20 bg-zinc-900/90 p-4 shadow-2xl backdrop-blur-sm flex flex-col justify-between">
-          <div className="text-[11px] font-mono tracking-widest text-zinc-400 uppercase">
+          <div className="text-[11px] font-sans tracking-widest text-zinc-400 uppercase">
             MONOLITH
           </div>
           <div className="space-y-1">
@@ -90,7 +90,7 @@ function GraphicMockup({ type }: { type: Project["previewGraphic"] }) {
 
   return (
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-zinc-950/80 p-6">
-      <div className="relative w-48 h-32 rounded-lg border border-white/20 bg-zinc-900/90 p-3 shadow-2xl backdrop-blur-sm flex flex-col justify-between font-mono">
+      <div className="relative w-48 h-32 rounded-lg border border-white/20 bg-zinc-900/90 p-3 shadow-2xl backdrop-blur-sm flex flex-col justify-between font-sans">
         <div className="flex items-center justify-between text-[10px] text-zinc-400 border-b border-white/10 pb-1.5">
           <span>prompt_stream</span>
           <span className="text-zinc-400">v1.4</span>
@@ -116,7 +116,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
     >
       {/* Corner index number */}
         <div
-          className="absolute top-4 right-4 text-[10px] font-mono text-zinc-400 group-hover:text-zinc-300 transition-colors"
+          className="absolute top-4 right-4 text-[10px] font-sans text-zinc-400 group-hover:text-zinc-300 transition-colors"
           aria-hidden="true"
         >
           № 0{index + 1}
@@ -143,7 +143,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
       {/* Metadata */}
       <div className="flex items-center justify-between text-xs tracking-wider text-zinc-400 mb-2">
         <span>{project.category}</span>
-        <span className="font-mono">{project.year}</span>
+        <span>{project.year}</span>
       </div>
 
       {/* Title */}

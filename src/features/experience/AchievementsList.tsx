@@ -180,7 +180,7 @@ export function AchievementsList({ items }: AchievementsListProps) {
               >
                 {/* Col 1: Year */}
                 <div className="md:col-span-2 flex items-center gap-3">
-                  <span className="text-xs font-mono text-zinc-500 tabular-nums">
+                  <span className="text-xs font-sans text-zinc-500 tabular-nums">
                     {item.year}
                   </span>
                   <span className="md:hidden text-[11px] tracking-wider uppercase text-zinc-500">
@@ -344,7 +344,7 @@ export function AchievementsList({ items }: AchievementsListProps) {
                   <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2.5 text-xs text-zinc-400 mb-1">
-                        <span className="font-mono">{selectedItem.year}</span>
+                        <span>{selectedItem.year}</span>
                         <span>·</span>
                         <span className="uppercase tracking-wider">
                           {selectedItem.level}
