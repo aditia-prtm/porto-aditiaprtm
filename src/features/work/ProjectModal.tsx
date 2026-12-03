@@ -150,7 +150,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   {project.category}
                 </span>
                 {project.year && (
-                  <span className="text-[11px] font-mono text-zinc-500">
+                  <span className="text-[11px] font-sans text-zinc-500">
                     {project.year}
                   </span>
                 )}

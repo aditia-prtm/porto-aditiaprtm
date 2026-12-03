@@ -79,7 +79,7 @@ export function Preloader() {
             </div>
             <div className="w-full flex items-center justify-between text-[11px] font-sans tracking-widest text-zinc-400 uppercase">
               <span>Loading Experience</span>
-              <span className="font-mono tabular-nums text-white">
+              <span className="font-sans tabular-nums text-white">
                 {String(count).padStart(2, "0")}%
               </span>
             </div>

@@ -29,7 +29,7 @@ export function Timeline() {
                   @ {item.company}
                 </span>
               </h4>
-              <span className="text-xs font-mono text-zinc-400 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 w-fit">
+              <span className="text-xs font-sans text-zinc-400 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 w-fit">
                 {item.period} · {item.location}
               </span>
             </div>
