@@ -15,17 +15,19 @@ export interface FadeUpProps extends HTMLMotionProps<"div"> {
   delay?: number;
   duration?: number;
   distance?: number;
+  blur?: number;
   className?: string;
   children: React.ReactNode;
 }
 
 /**
- * Smooth upward glide with opacity fade, triggered when entering view.
+ * Smooth upward glide with opacity fade and initial blur, triggered when entering view.
  */
 export function FadeUp({
   delay = 0,
   duration = 0.8,
   distance = 24,
+  blur = 8,
   className = "",
   children,
   ...props
@@ -38,8 +40,8 @@ export function FadeUp({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: distance }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: distance, filter: `blur(${blur}px)` }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, amount: 0.05 }}
       transition={{
         duration,
@@ -89,8 +91,12 @@ export function TextReveal({
       )}
     >
       <motion.span
-        initial={{ y: "110%", rotate: 1.2 }}
-        animate={isInView ? { y: "0%", rotate: 0 } : { y: "110%", rotate: 1.2 }}
+        initial={{ y: "110%", rotate: 1.2, filter: "blur(6px)" }}
+        animate={
+          isInView
+            ? { y: "0%", rotate: 0, filter: "blur(0px)" }
+            : { y: "110%", rotate: 1.2, filter: "blur(6px)" }
+        }
         transition={{
           duration,
           delay,
@@ -180,6 +186,7 @@ export function StaggerGroup({
 export interface StaggerItemProps extends HTMLMotionProps<"div"> {
   distance?: number;
   duration?: number;
+  blur?: number;
   className?: string;
   children: React.ReactNode;
 }
@@ -187,6 +194,7 @@ export interface StaggerItemProps extends HTMLMotionProps<"div"> {
 export function StaggerItem({
   distance = 24,
   duration = 0.75,
+  blur = 8,
   className = "",
   children,
   ...props
@@ -200,10 +208,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: distance },
+        hidden: { opacity: 0, y: distance, filter: `blur(${blur}px)` },
         show: {
           opacity: 1,
           y: 0,
+          filter: "blur(0px)",
           transition: {
             duration,
             ease: STUDIO_EASE,
@@ -221,16 +230,18 @@ export function StaggerItem({
 export interface ScaleRevealProps extends HTMLMotionProps<"div"> {
   delay?: number;
   duration?: number;
+  blur?: number;
   className?: string;
   children: React.ReactNode;
 }
 
 /**
- * Editorial card reveal with soft scale-up.
+ * Editorial card reveal with soft scale-up and initial blur.
  */
 export function ScaleReveal({
   delay = 0,
   duration = 0.85,
+  blur = 8,
   className = "",
   children,
   ...props
@@ -243,8 +254,8 @@ export function ScaleReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.96, y: 16 }}
-      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      initial={{ opacity: 0, scale: 0.96, y: 16, filter: `blur(${blur}px)` }}
+      whileInView={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, amount: 0.05 }}
       transition={{
         duration,

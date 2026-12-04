@@ -163,8 +163,12 @@ export function AchievementsList({ items }: AchievementsListProps) {
 
             const rowContent = (
               <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, y: 16, filter: "blur(8px)" }
+                }
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{
                   duration: 0.65,
