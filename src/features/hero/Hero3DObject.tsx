@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useWebGLSupport } from "@/hooks/useWebGLSupport";
 
 export interface Hero3DObjectProps {
   className?: string;
@@ -11,28 +12,46 @@ export interface Hero3DObjectProps {
 export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
-  const [isHovered, setIsHovered] = useState(false);
+  const hasWebGL = useWebGLSupport();
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || !hasWebGL) return;
 
     let animationFrameId: number;
     let isVisible = true;
+    let isPageVisible = !document.hidden;
 
-    // --- 1. Scene, Camera, Renderer ---
-    const width = container.clientWidth || 360;
-    const height = container.clientHeight || 360;
+    const getViewportConfig = (w: number) => {
+      if (w < 640) {
+        return { cameraZ: 6.4, offsetX: 0, offsetY: 0.9, baseScale: 0.72 };
+      }
+      if (w < 1024) {
+        return { cameraZ: 5.6, offsetX: 1.0, offsetY: 0.1, baseScale: 0.88 };
+      }
+      return { cameraZ: 5.2, offsetX: 1.35, offsetY: 0.0, baseScale: 1.02 };
+    };
+
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
+    let vpConfig = getViewportConfig(width);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0, 7.2);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    camera.position.set(0, 0, vpConfig.cameraZ);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return;
+    }
+
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -42,106 +61,103 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     canvas.style.width = "100%";
     canvas.style.height = "100%";
     canvas.style.display = "block";
-    canvas.style.outline = "none";
-    canvas.style.cursor = "grab";
+    canvas.style.pointerEvents = "none";
     container.appendChild(canvas);
 
-    // --- 2. Custom Grain Shaders (Matches Background Noise & Texture 1:1) ---
-    // Vertex Shader
+    // Vertex Shader: 3D Simplex Noise liquid-metal displacement + recomputed normals
     const vertexShader = /* glsl */ `
+      uniform float uTime;
+      uniform float uMotionScale;
+      uniform vec2 uMouse;
+
       varying vec3 vNormal;
       varying vec3 vViewPosition;
       varying vec3 vWorldPosition;
-      varying vec2 vUv;
+
+      // Ashima 3D Simplex Noise
+      vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
+      vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
+
+      float snoise(vec3 v){
+        const vec2  C = vec2(1.0/6.0, 1.0/3.0);
+        const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
+        vec3 i  = floor(v + dot(v, C.yyy));
+        vec3 x0 = v - i + dot(i, C.xxx);
+        vec3 g = step(x0.yzx, x0.xyz);
+        vec3 l = 1.0 - g;
+        vec3 i1 = min(g.xyz, l.zxy);
+        vec3 i2 = max(g.xyz, l.zxy);
+        vec3 x1 = x0 - i1 + C.xxx;
+        vec3 x2 = x0 - i2 + C.yyy;
+        vec3 x3 = x0 - D.yyy;
+        i = mod(i, 289.0);
+        vec4 p = permute(permute(permute(
+                  i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+        float n_ = 1.0/7.0;
+        vec3  ns = n_ * D.wyz - D.xzx;
+        vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+        vec4 x_ = floor(j * ns.z);
+        vec4 y_ = floor(j - 7.0 * x_);
+        vec4 x = x_ *ns.x + ns.yyyy;
+        vec4 y = y_ *ns.x + ns.yyyy;
+        vec4 h = 1.0 - abs(x) - abs(y);
+        vec4 b0 = vec4(x.xy, y.xy);
+        vec4 b1 = vec4(x.zw, y.zw);
+        vec4 s0 = floor(b0)*2.0 + 1.0;
+        vec4 s1 = floor(b1)*2.0 + 1.0;
+        vec4 sh = -step(h, vec4(0.0));
+        vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+        vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+        vec3 p0 = vec3(a0.xy,h.x);
+        vec3 p1 = vec3(a0.zw,h.y);
+        vec3 p2 = vec3(a1.xy,h.z);
+        vec3 p3 = vec3(a1.zw,h.w);
+        vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+        p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+        vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+        m = m * m;
+        return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+      }
+
+      vec3 displacePoint(vec3 p, vec3 n) {
+        float t = uTime * 0.28 * uMotionScale;
+        float n1 = snoise(p * 1.15 + vec3(t, -t * 0.7, t * 0.5));
+        float n2 = snoise(p * 2.35 - vec3(t * 0.6, t * 0.9, 0.0)) * 0.35;
+        float mousePull = dot(normalize(p.xy + 0.001), uMouse) * 0.06 * uMotionScale;
+        float disp = (n1 + n2) * 0.22 + mousePull;
+        return p + n * disp;
+      }
 
       void main() {
-        vUv = uv;
-        vNormal = normalize(normalMatrix * normal);
-        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+        vec3 p = position;
+        vec3 n = normalize(normal);
+
+        // Finite-difference tangent basis for accurate smooth displaced normals
+        vec3 up = abs(n.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+        vec3 tangent = normalize(cross(up, n));
+        vec3 bitangent = normalize(cross(n, tangent));
+
+        float eps = 0.02;
+        vec3 displaced = displacePoint(p, n);
+        vec3 dx = displacePoint(p + tangent * eps, n) - displaced;
+        vec3 dy = displacePoint(p + bitangent * eps, n) - displaced;
+        vec3 displacedNormal = normalize(cross(dx, dy));
+
+        vNormal = normalize(normalMatrix * displacedNormal);
+        vec4 worldPosition = modelMatrix * vec4(displaced, 1.0);
         vWorldPosition = worldPosition.xyz;
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
         vViewPosition = -mvPosition.xyz;
         gl_Position = projectionMatrix * mvPosition;
       }
     `;
 
-    // Fragment Shader for Main Core (Smoky satin gradient + screen-space analog grain)
-    const grainCoreFragmentShader = /* glsl */ `
+    // Fragment Shader: Studio softbox reflections on dark liquid obsidian
+    const fragmentShader = /* glsl */ `
       uniform float uTime;
-      uniform vec3 uLightPosition;
-      uniform float uGrainIntensity;
-
-      varying vec3 vNormal;
-      varying vec3 vViewPosition;
-      varying vec3 vWorldPosition;
-      varying vec2 vUv;
-
-      // Pseudo-random hash matching the hero noise algorithm
-      float hash(vec2 p) {
-        p = fract(p * vec2(123.34, 456.21));
-        p += dot(p, p + 45.32);
-        return fract(p.x * p.y);
-      }
-
-      void main() {
-        // Compute flat face normal for crisp faceted geometry
-        vec3 fdx = dFdx(vWorldPosition);
-        vec3 fdy = dFdy(vWorldPosition);
-        vec3 faceNormal = normalize(cross(fdx, fdy));
-
-        // Blend between smooth normal and face normal for a tactile crystalline look
-        vec3 normal = normalize(mix(vNormal, faceNormal, 0.72));
-        vec3 viewDir = normalize(vViewPosition);
-
-        // Lighting vectors
-        vec3 lightDir = normalize(uLightPosition - vWorldPosition);
-        vec3 halfVector = normalize(lightDir + viewDir);
-
-        // Diffuse & Specular (velvety soft roll-off)
-        float NdotL = max(dot(normal, lightDir), 0.0);
-        float diffuse = smoothstep(-0.15, 0.85, NdotL);
-
-        float NdotH = max(dot(normal, halfVector), 0.0);
-        float specular = pow(NdotH, 28.0) * 1.1;
-
-        // Rim / Fresnel lighting (echoes the silvery crests of the background smoke)
-        float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.2);
-
-        // Color palette directly sampled from hero background:
-        vec3 cBase = vec3(0.04, 0.04, 0.045);        // #0a0a0b deep neutral black
-        vec3 cMid = vec3(0.18, 0.18, 0.20);          // #2e2e33 neutral graphite
-        vec3 cSilver = vec3(0.55, 0.55, 0.58);       // #8c8c94 soft silver smoke
-        vec3 cHighlight = vec3(0.96, 0.96, 0.98);    // #f5f5f7 luminous crest
-
-        // Base shading
-        vec3 color = mix(cBase, cMid, diffuse * 0.75 + 0.12);
-        color = mix(color, cSilver, fresnel * 0.55);
-        color += cHighlight * specular;
-
-        // --- VISIBLE ANALOG FILM GRAIN TEXTURE ---
-        // Stippled noise in screen coordinates with subtle temporal jitter
-        float timeJitter = floor(uTime * 14.0) * 0.05;
-        vec2 grainCoord = gl_FragCoord.xy + vec2(
-          sin(timeJitter * 13.0) * 45.0,
-          cos(timeJitter * 17.0) * 45.0
-        );
-        float n = hash(grainCoord);
-        float grain = (n - 0.5) * uGrainIntensity;
-
-        // Modulate grain by brightness (more pronounced in mid-tones, like real film/smoke texture)
-        float lum = dot(color, vec3(0.299, 0.587, 0.114));
-        float grainMask = smoothstep(0.01, 0.35, lum) * (1.0 - smoothstep(0.75, 1.0, lum));
-        color += vec3(grain * (0.7 + 0.5 * grainMask));
-
-        gl_FragColor = vec4(clamp(color, 0.0, 1.0), 0.98);
-      }
-    `;
-
-    // Fragment Shader for Rings (Brushed titanium with grain)
-    const grainRingFragmentShader = /* glsl */ `
-      uniform float uTime;
-      uniform vec3 uLightPosition;
-      uniform float uGrainIntensity;
+      uniform vec3 uKeyLightPos;
 
       varying vec3 vNormal;
       varying vec3 vViewPosition;
@@ -154,198 +170,80 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
       }
 
       void main() {
-        vec3 normal = normalize(vNormal);
-        vec3 viewDir = normalize(vViewPosition);
-        vec3 lightDir = normalize(uLightPosition - vWorldPosition);
-        vec3 halfVector = normalize(lightDir + viewDir);
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewPosition);
+        vec3 R = reflect(-V, N);
 
-        float NdotL = max(dot(normal, lightDir), 0.0);
-        float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.0);
-        float NdotH = max(dot(normal, halfVector), 0.0);
-        float specular = pow(NdotH, 20.0) * 0.8;
+        // Studio softbox environment approximation
+        float topSoftbox = smoothstep(0.25, 0.85, R.y * 0.7 + R.x * 0.35);
+        float sideStrip = smoothstep(0.55, 0.95, -R.x * 0.8 + R.y * 0.25);
+        float horizonGlow = pow(1.0 - abs(R.y), 4.0) * 0.22;
 
-        vec3 color = mix(vec3(0.08, 0.08, 0.09), vec3(0.50, 0.50, 0.52), NdotL * 0.6 + fresnel * 0.4);
-        color += vec3(0.95) * specular;
+        // Key light specular
+        vec3 L = normalize(uKeyLightPos - vWorldPosition);
+        vec3 H = normalize(L + V);
+        float keySpec = pow(max(dot(N, H), 0.0), 64.0) * 0.95;
 
-        float timeJitter = floor(uTime * 14.0) * 0.05;
-        vec2 grainCoord = gl_FragCoord.xy + vec2(
-          sin(timeJitter * 11.0) * 40.0,
-          cos(timeJitter * 19.0) * 40.0
-        );
-        float grain = (hash(grainCoord) - 0.5) * uGrainIntensity;
+        // Fresnel silver rim
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+
+        vec3 obsidian = vec3(0.022, 0.022, 0.028);
+        vec3 titanium = vec3(0.16, 0.165, 0.18);
+        vec3 silver = vec3(0.68, 0.69, 0.74);
+        vec3 highlight = vec3(0.96, 0.96, 0.98);
+
+        vec3 color = obsidian;
+        color = mix(color, titanium, horizonGlow + sideStrip * 0.45);
+        color = mix(color, silver, topSoftbox * 0.55 + fresnel * 0.5);
+        color += highlight * (keySpec + pow(topSoftbox, 3.0) * 0.35);
+
+        // Micro-dither to prevent dark gradient banding
+        float grain = (hash(gl_FragCoord.xy) - 0.5) * 0.025;
         color += vec3(grain);
 
-        gl_FragColor = vec4(clamp(color, 0.0, 1.0), 0.85);
+        gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
       }
     `;
 
-    // --- 3. 3D Hierarchy ---
-    const rootGroup = new THREE.Group();
-    scene.add(rootGroup);
-
-    // Uniforms
-    const coreUniforms = {
+    const uniforms = {
       uTime: { value: 0 },
-      uLightPosition: { value: new THREE.Vector3(4, 5, 5) },
-      uGrainIntensity: { value: 0.17 }, // Prominent, tangible grain
+      uMotionScale: { value: prefersReducedMotion ? 0 : 1 },
+      uMouse: { value: new THREE.Vector2(0, 0) },
+      uKeyLightPos: { value: new THREE.Vector3(4.0, 5.0, 5.0) },
     };
 
-    const ringUniforms = {
-      uTime: { value: 0 },
-      uLightPosition: { value: new THREE.Vector3(4, 5, 5) },
-      uGrainIntensity: { value: 0.14 },
-    };
-
-    // A. Main Faceted Crystal Core with Grain Shader
-    const coreGeometry = new THREE.IcosahedronGeometry(1.35, 1);
-    const coreMaterial = new THREE.ShaderMaterial({
-      uniforms: coreUniforms,
+    const geometry = new THREE.IcosahedronGeometry(1.42, 48);
+    const material = new THREE.ShaderMaterial({
+      uniforms,
       vertexShader,
-      fragmentShader: grainCoreFragmentShader,
-      transparent: true,
-    });
-    const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
-    rootGroup.add(coreMesh);
-
-    // B. Crisp Silver Wireframe Lines
-    const wireframeGeo = new THREE.WireframeGeometry(coreGeometry);
-    const wireframeMat = new THREE.LineBasicMaterial({
-      color: 0xd4d4d8,
-      transparent: true,
-      opacity: 0.25,
-      linewidth: 1,
-    });
-    const wireframeLines = new THREE.LineSegments(wireframeGeo, wireframeMat);
-    rootGroup.add(wireframeLines);
-
-    // C. Inner Mini Core (Subtle glowing node)
-    const innerGeometry = new THREE.OctahedronGeometry(0.65, 0);
-    const innerMaterial = new THREE.MeshStandardMaterial({
-      color: 0x09090b,
-      emissive: 0x52525b,
-      emissiveIntensity: 0.4,
-      roughness: 0.25,
-      metalness: 0.9,
-      flatShading: true,
-    });
-    const innerMesh = new THREE.Mesh(innerGeometry, innerMaterial);
-    rootGroup.add(innerMesh);
-
-    const innerWireframeGeo = new THREE.WireframeGeometry(innerGeometry);
-    const innerWireframeMat = new THREE.LineBasicMaterial({
-      color: 0xe4e4e7,
-      transparent: true,
-      opacity: 0.45,
-    });
-    const innerWireframeLines = new THREE.LineSegments(innerWireframeGeo, innerWireframeMat);
-    innerMesh.add(innerWireframeLines);
-
-    // D. Orbital Gyroscope Rings with Grain Shader
-    const ringGroup = new THREE.Group();
-    rootGroup.add(ringGroup);
-
-    const ringMaterial = new THREE.ShaderMaterial({
-      uniforms: ringUniforms,
-      vertexShader,
-      fragmentShader: grainRingFragmentShader,
-      transparent: true,
+      fragmentShader,
     });
 
-    const ringGeo1 = new THREE.TorusGeometry(1.85, 0.014, 16, 120);
-    const ring1 = new THREE.Mesh(ringGeo1, ringMaterial);
-    ring1.rotation.x = Math.PI / 3;
-    ringGroup.add(ring1);
+    const sculpture = new THREE.Mesh(geometry, material);
+    sculpture.position.set(vpConfig.offsetX, vpConfig.offsetY, 0);
+    sculpture.scale.setScalar(vpConfig.baseScale);
+    scene.add(sculpture);
 
-    const ringGeo2 = new THREE.TorusGeometry(2.08, 0.012, 16, 120);
-    const ring2 = new THREE.Mesh(ringGeo2, ringMaterial);
-    ring2.rotation.y = Math.PI / 4;
-    ring2.rotation.x = -Math.PI / 5;
-    ringGroup.add(ring2);
+    let targetMouseX = 0;
+    let targetMouseY = 0;
 
-    // E. Floating Stardust Particles
-    const particleCount = 60;
-    const particlePositions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      const radius = 1.7 + Math.random() * 0.9;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 2 - 1);
-
-      particlePositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-      particlePositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-      particlePositions[i * 3 + 2] = radius * Math.cos(phi);
-    }
-
-    const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
-    const particleMat = new THREE.PointsMaterial({
-      color: 0xf4f4f5,
-      size: 0.032,
-      transparent: true,
-      opacity: 0.55,
-      blending: THREE.AdditiveBlending,
-    });
-    const particlePoints = new THREE.Points(particleGeo, particleMat);
-    rootGroup.add(particlePoints);
-
-    // --- 4. Interactive Cursor / Drag State ---
-    let targetRotationX = 0;
-    let targetRotationY = 0;
-    let isDragging = false;
-    let previousMouseX = 0;
-    let previousMouseY = 0;
-
-    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
-      isDragging = true;
-      canvas.style.cursor = "grabbing";
-      const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-      const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
-      previousMouseX = clientX;
-      previousMouseY = clientY;
+    const handlePointerMove = (e: MouseEvent) => {
+      if (prefersReducedMotion) return;
+      targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      targetMouseY = -((e.clientY / window.innerHeight) * 2 - 1);
     };
 
-    const handlePointerMove = (e: MouseEvent | TouchEvent) => {
-      const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-      const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+    window.addEventListener("mousemove", handlePointerMove, { passive: true });
 
-      if (isDragging) {
-        const deltaX = clientX - previousMouseX;
-        const deltaY = clientY - previousMouseY;
-
-        targetRotationY += deltaX * 0.008;
-        targetRotationX += deltaY * 0.008;
-
-        previousMouseX = clientX;
-        previousMouseY = clientY;
-      } else {
-        const rect = container.getBoundingClientRect();
-        const normX = ((clientX - rect.left) / rect.width) * 2 - 1;
-        const normY = -(((clientY - rect.top) / rect.height) * 2 - 1);
-
-        targetRotationY = normX * 0.42;
-        targetRotationX = -normY * 0.32;
-      }
-    };
-
-    const handlePointerUp = () => {
-      isDragging = false;
-      canvas.style.cursor = "grab";
-    };
-
-    window.addEventListener("mousemove", handlePointerMove);
-    window.addEventListener("mouseup", handlePointerUp);
-    canvas.addEventListener("mousedown", handlePointerDown);
-    canvas.addEventListener("touchstart", handlePointerDown, { passive: true });
-    window.addEventListener("touchmove", handlePointerMove, { passive: true });
-    window.addEventListener("touchend", handlePointerUp);
-
-    // --- 5. Resize & Visibility Management ---
     const handleResize = () => {
       if (!container) return;
-      const newWidth = container.clientWidth;
-      const newHeight = container.clientHeight;
+      const newWidth = container.clientWidth || window.innerWidth;
+      const newHeight = container.clientHeight || window.innerHeight;
       if (newWidth === 0 || newHeight === 0) return;
 
+      vpConfig = getViewportConfig(newWidth);
       camera.aspect = newWidth / newHeight;
+      camera.position.z = vpConfig.cameraZ;
       camera.updateProjectionMatrix();
       renderer.setSize(newWidth, newHeight);
     };
@@ -357,104 +255,81 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     });
     observer.observe(container);
 
-    // --- 6. Animation Loop ---
+    const handleVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     const clock = new THREE.Clock();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
-      if (!isVisible) return;
+      if (!isVisible || !isPageVisible) return;
 
-      const delta = clock.getDelta();
-      const elapsedTime = clock.getElapsedTime();
-
-      // Update shader uniforms
-      coreUniforms.uTime.value = elapsedTime;
-      ringUniforms.uTime.value = elapsedTime;
+      const elapsed = clock.getElapsedTime();
 
       if (!prefersReducedMotion) {
-        // Idle gentle rotation
-        coreMesh.rotation.y += delta * 0.2;
-        coreMesh.rotation.x += delta * 0.1;
-        wireframeLines.rotation.copy(coreMesh.rotation);
+        uniforms.uTime.value = elapsed;
 
-        innerMesh.rotation.y -= delta * 0.4;
-        innerMesh.rotation.z += delta * 0.22;
+        uniforms.uMouse.value.x +=
+          (targetMouseX - uniforms.uMouse.value.x) * 0.05;
+        uniforms.uMouse.value.y +=
+          (targetMouseY - uniforms.uMouse.value.y) * 0.05;
 
-        ring1.rotation.z += delta * 0.28;
-        ring2.rotation.x += delta * 0.22;
+        uniforms.uKeyLightPos.value.x = 4.0 + uniforms.uMouse.value.x * 2.5;
+        uniforms.uKeyLightPos.value.y = 5.0 + uniforms.uMouse.value.y * 2.5;
 
-        particlePoints.rotation.y += delta * 0.06;
+        const scrollProgress = Math.min(
+          window.scrollY / Math.max(window.innerHeight, 1),
+          1
+        );
 
-        // Floating levitation
-        rootGroup.position.y = Math.sin(elapsedTime * 1.4) * 0.1;
+        sculpture.position.x = vpConfig.offsetX;
+        sculpture.position.y =
+          vpConfig.offsetY +
+          Math.sin(elapsed * 0.7) * 0.05 -
+          scrollProgress * 0.4;
+        sculpture.position.z = -scrollProgress * 1.2;
+
+        sculpture.scale.setScalar(
+          vpConfig.baseScale * (1 - scrollProgress * 0.12)
+        );
+        sculpture.rotation.y = elapsed * 0.12 + uniforms.uMouse.value.x * 0.25;
+        sculpture.rotation.x = uniforms.uMouse.value.y * 0.18;
       }
-
-      // Smooth damping towards cursor target
-      rootGroup.rotation.y += (targetRotationY - rootGroup.rotation.y) * 0.06;
-      rootGroup.rotation.x += (targetRotationX - rootGroup.rotation.x) * 0.06;
 
       renderer.render(scene, camera);
     };
 
     animate();
 
-    // --- 7. Cleanup ---
     return () => {
       cancelAnimationFrame(animationFrameId);
       observer.disconnect();
-
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("mousemove", handlePointerMove);
-      window.removeEventListener("mouseup", handlePointerUp);
-      canvas.removeEventListener("mousedown", handlePointerDown);
-      canvas.removeEventListener("touchstart", handlePointerDown);
-      window.removeEventListener("touchmove", handlePointerMove);
-      window.removeEventListener("touchend", handlePointerUp);
       window.removeEventListener("resize", handleResize);
 
-      coreGeometry.dispose();
-      coreMaterial.dispose();
-      wireframeGeo.dispose();
-      wireframeMat.dispose();
-      innerGeometry.dispose();
-      innerMaterial.dispose();
-      innerWireframeGeo.dispose();
-      innerWireframeMat.dispose();
-      ringGeo1.dispose();
-      ringGeo2.dispose();
-      ringMaterial.dispose();
-      particleGeo.dispose();
-      particleMat.dispose();
+      geometry.dispose();
+      material.dispose();
       renderer.dispose();
 
       if (container.contains(canvas)) {
         container.removeChild(canvas);
       }
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, hasWebGL]);
+
+  if (!hasWebGL) {
+    return null;
+  }
 
   return (
     <div
       ref={containerRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={`relative w-full h-full flex items-center justify-center select-none ${className}`}
-      aria-label="Interactive 3D Textured Core"
-      role="img"
-    >
-      {/* 1. Soft Smoky Backlit Halo */}
-      <div
-        className={`absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-tr from-white/[0.08] via-zinc-400/[0.03] to-transparent blur-3xl pointer-events-none transition-all duration-700 ${
-          isHovered ? "opacity-100 scale-105" : "opacity-50 scale-100"
-        }`}
-        aria-hidden="true"
-      />
-
-      {/* 2. Subtle Caustic Glow */}
-      <div
-        className="absolute w-36 h-36 rounded-full bg-white/[0.04] blur-2xl pointer-events-none mix-blend-screen"
-        aria-hidden="true"
-      />
-    </div>
+      className={`pointer-events-none select-none ${className}`}
+      aria-hidden="true"
+    />
   );
 }
 

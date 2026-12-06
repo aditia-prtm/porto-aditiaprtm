@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { portfolio } from "@/data/portfolio";
 import { HeroBackground } from "./HeroBackground";
@@ -11,7 +12,7 @@ import { STUDIO_EASE } from "@/components/ui/Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 export function Hero() {
-  const { hero } = portfolio;
+  const { hero, profile } = portfolio;
   const prefersReducedMotion = usePrefersReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const [heroHeight, setHeroHeight] = useState(800);
@@ -25,17 +26,27 @@ export function Hero() {
     return () => window.removeEventListener("resize", updateHeight);
   }, []);
 
-  // Track window scrollY against Hero's height directly to avoid sticky offsetTop re-measurement jitter
   const { scrollY } = useScroll();
-  const scrollYProgress = useTransform(scrollY, [0, heroHeight], [0, 1], { clamp: true });
+  const scrollYProgress = useTransform(scrollY, [0, heroHeight], [0, 1], {
+    clamp: true,
+  });
 
-  // Parallax effects: hero recedes gracefully into depth as Work slides over it
-  const parallaxScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
-  const parallaxOpacity = useTransform(scrollYProgress, [0, 0.75, 0.98], [1, 0.75, 0]);
-  const parallaxY = useTransform(scrollYProgress, [0, 1], ["0%", "8%"]);
+  const parallaxScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+  const parallaxOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.72, 0.98],
+    [1, 0.7, 0]
+  );
+  const parallaxY = useTransform(scrollYProgress, [0, 1], ["0%", "6%"]);
+  const heroVisibility = useTransform(scrollYProgress, (pos) =>
+    pos >= 0.98 ? "hidden" : "visible"
+  );
 
-  // Completely hide hero once covered so it cannot bleed through any subsequent sections
-  const heroVisibility = useTransform(scrollYProgress, (pos) => (pos >= 0.98 ? "hidden" : "visible"));
+  const headingLines = Array.isArray(hero.heading)
+    ? hero.heading
+    : hero.heading.split(" ");
+  const firstLine = headingLines[0] ?? hero.heading;
+  const secondLine = headingLines.slice(1).join(" ");
 
   return (
     <motion.section
@@ -45,128 +56,130 @@ export function Hero() {
       style={{
         visibility: prefersReducedMotion ? undefined : heroVisibility,
       }}
-      className="sticky top-0 z-0 h-[100dvh] w-full flex flex-col justify-between overflow-hidden text-white select-none px-6 sm:px-12 md:px-16 lg:px-20 py-8 sm:py-12 bg-transparent box-border"
+      className="sticky top-0 z-0 h-[100dvh] w-full overflow-hidden text-white select-none px-6 sm:px-10 md:px-14 lg:px-20 pt-6 pb-8 sm:py-12 bg-[#09090b] box-border"
     >
-      {/* Background WebGL / Fallback Canvas */}
+      {/* Layer 0: Clean Monochrome Studio Atmosphere */}
       <HeroBackground />
 
-      {/* Spacer for Top Navbar */}
-      <div className="h-16 w-full shrink-0" aria-hidden="true" />
+      {/* Layer 1: Full-Bleed Liquid-Obsidian Chrome 3D Sculpture */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.2, delay: 1.0, ease: STUDIO_EASE }}
+        className="absolute inset-0 z-[1] pointer-events-none"
+      >
+        <Hero3DObject className="w-full h-full" />
+      </motion.div>
 
-      {/* Main Content Area: with Parallax Depth Wrapper */}
+      {/* Layer 2: Editorial Foreground */}
       <motion.div
         style={
           prefersReducedMotion
             ? undefined
             : {
-              scale: parallaxScale,
-              opacity: parallaxOpacity,
-              y: parallaxY,
-            }
+                scale: parallaxScale,
+                opacity: parallaxOpacity,
+                y: parallaxY,
+              }
         }
-        className="relative z-10 my-auto pt-4 sm:pt-8 pb-6 sm:pb-10 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-center will-change-transform transform-gpu"
+        className="relative z-10 h-full w-full max-w-[1400px] mx-auto flex flex-col justify-between origin-center will-change-transform transform-gpu"
       >
-        {/* Left Column: Heading, Bio, CTAs */}
-        <div className="w-full lg:col-span-7 flex flex-col justify-center">
-          {/* Editorial Headline */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.05] mb-6 sm:mb-8 text-balance">
-            {Array.isArray(hero.heading) ? (
-              <>
-                <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
-                  <motion.span
-                    initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
-                    animate={{ y: "0%", rotate: 0 }}
-                    transition={{ duration: 0.9, delay: 1.15, ease: STUDIO_EASE }}
-                    className="block origin-top-left"
-                  >
-                    {hero.heading[0]}
-                  </motion.span>
-                </span>
-                <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
-                  <motion.span
-                    initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
-                    animate={{ y: "0%", rotate: 0 }}
-                    transition={{ duration: 0.9, delay: 1.28, ease: STUDIO_EASE }}
-                    className="block text-zinc-100 origin-top-left"
-                  >
-                    {hero.heading[1]}
-                  </motion.span>
-                </span>
-              </>
-            ) : (
-              <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+        {/* Top Spacer for Fixed Navbar */}
+        <div className="h-14 sm:h-16 w-full shrink-0" aria-hidden="true" />
+
+        {/* Main Editorial Block */}
+        <div className="my-auto max-w-2xl flex flex-col items-start">
+          {/* Role & Location */}
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 1.05, ease: STUDIO_EASE }}
+            className="text-xs sm:text-sm text-zinc-400 tracking-wide mb-4 sm:mb-6"
+          >
+            {profile.role}, {profile.location}
+          </motion.p>
+
+          {/* Monumental Display Name (Standard Tailwind scale for guaranteed rendering) */}
+          <h1 className="flex flex-col text-5xl sm:text-7xl lg:text-8xl xl:text-[length:6.5rem] font-semibold tracking-[-0.04em] leading-[0.92] text-white mb-6 sm:mb-8">
+            <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+              <motion.span
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { y: "112%", rotate: 1 }
+                }
+                animate={{ y: "0%", rotate: 0 }}
+                transition={{
+                  duration: 0.95,
+                  delay: 1.1,
+                  ease: STUDIO_EASE,
+                }}
+                className="block origin-top-left"
+              >
+                {firstLine}
+              </motion.span>
+            </span>
+
+            {secondLine && (
+              <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
                 <motion.span
-                  initial={prefersReducedMotion ? false : { y: "115%", rotate: 1.2 }}
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { y: "112%", rotate: 1 }
+                  }
                   animate={{ y: "0%", rotate: 0 }}
-                  transition={{ duration: 0.9, delay: 1.15, ease: STUDIO_EASE }}
-                  className="block origin-top-left"
+                  transition={{
+                    duration: 0.95,
+                    delay: 1.2,
+                    ease: STUDIO_EASE,
+                  }}
+                  className="block text-zinc-300 origin-top-left"
                 >
-                  {hero.heading}
+                  {secondLine}
                 </motion.span>
               </span>
             )}
           </h1>
 
-          {/* Bio Paragraph */}
+          {/* Concise Bio */}
           <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 1.35, ease: STUDIO_EASE }}
-            className="text-base sm:text-lg md:text-xl text-white font-normal leading-relaxed max-w-xl mb-8 sm:mb-10 text-pretty"
+            transition={{ duration: 0.85, delay: 1.3, ease: STUDIO_EASE }}
+            className="text-sm sm:text-base text-zinc-300 font-normal leading-relaxed max-w-md mb-8 text-pretty"
           >
             {hero.description}
           </motion.p>
 
-          {/* Pill Action Buttons */}
+          {/* Clear CTA Hierarchy */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 1.48, ease: STUDIO_EASE }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto"
+            transition={{ duration: 0.85, delay: 1.4, ease: STUDIO_EASE }}
+            className="flex flex-wrap items-center gap-6"
           >
             <Magnetic>
               <Button
                 href={hero.primaryCta.href}
                 variant="primary"
                 size="lg"
-                className="group w-full sm:w-auto gap-2 text-sm sm:text-base font-semibold"
+                className="text-sm sm:text-base font-semibold"
               >
-                <span>{hero.primaryCta.label}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-                >
-                </span>
+                {hero.primaryCta.label}
               </Button>
             </Magnetic>
 
             <Magnetic>
-              <Button
+              <Link
                 href={hero.secondaryCta.href}
-                variant="secondary"
-                size="lg"
-                className="group w-full sm:w-auto gap-2 text-sm sm:text-base font-medium"
+                className="editorial-link text-sm sm:text-base font-medium text-zinc-200 hover:text-white min-h-[44px] px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-sm"
               >
-                <span>{hero.secondaryCta.label}</span>
-                <span
-                  aria-hidden="true"
-                  className="inline-block transition-transform duration-200 group-hover:translate-x-1 text-zinc-400 group-hover:text-white"
-                >
-                </span>
-              </Button>
+                {hero.secondaryCta.label}
+              </Link>
             </Magnetic>
           </motion.div>
         </div>
-
-        {/* Right Column: 3D Interactive Object (Hidden on Mobile, Displayed on Desktop LG+) */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.88, y: 24 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 1.15, delay: 1.25, ease: STUDIO_EASE }}
-          className="hidden lg:flex lg:col-span-5 items-center justify-center w-full h-[380px] lg:h-[450px]"
-        >
-          <Hero3DObject />
-        </motion.div>
       </motion.div>
     </motion.section>
   );
