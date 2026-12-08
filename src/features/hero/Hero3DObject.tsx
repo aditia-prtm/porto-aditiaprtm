@@ -9,6 +9,14 @@ export interface Hero3DObjectProps {
   className?: string;
 }
 
+interface ModuleNode {
+  group: THREE.Group;
+  basePos: THREE.Vector3;
+  gridCoord: THREE.Vector3;
+  edgeMat: THREE.LineBasicMaterial;
+  phase: number;
+}
+
 export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -22,22 +30,22 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     let isVisible = true;
     let isPageVisible = !document.hidden;
 
-    const getViewportConfig = (w: number) => {
+    const getViewportConfig = (w: number, h: number) => {
+      const aspect = w / Math.max(h, 1);
+      // Scale camera distance dynamically if container is narrow so the 3x3x3 matrix never clips
+      const aspectBoost = aspect < 1 ? (1 / aspect) * 0.55 : 0;
       if (w < 640) {
-        return { cameraZ: 6.4, offsetX: 0, offsetY: 0.9, baseScale: 0.72 };
+        return { cameraZ: 5.4 + aspectBoost, offsetX: 0, offsetY: 0, baseScale: 1.0 };
       }
-      if (w < 1024) {
-        return { cameraZ: 5.6, offsetX: 1.0, offsetY: 0.1, baseScale: 0.88 };
-      }
-      return { cameraZ: 5.2, offsetX: 1.35, offsetY: 0.0, baseScale: 1.02 };
+      return { cameraZ: 5.2 + aspectBoost, offsetX: 0, offsetY: 0, baseScale: 1.08 };
     };
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    let vpConfig = getViewportConfig(width);
+    const width = container.clientWidth || 480;
+    const height = container.clientHeight || 480;
+    let vpConfig = getViewportConfig(width, height);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
     camera.position.set(0, 0, vpConfig.cameraZ);
 
     let renderer: THREE.WebGLRenderer;
@@ -61,187 +69,202 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     canvas.style.width = "100%";
     canvas.style.height = "100%";
     canvas.style.display = "block";
-    canvas.style.pointerEvents = "none";
+    canvas.style.cursor = "grab";
+    canvas.style.touchAction = "pan-y";
     container.appendChild(canvas);
 
-    // Vertex Shader: 3D Simplex Noise liquid-metal displacement + recomputed normals
-    const vertexShader = /* glsl */ `
-      uniform float uTime;
-      uniform float uMotionScale;
-      uniform vec2 uMouse;
-
+    // Custom smoked-glass shader for modular compute blocks
+    const glassVertexShader = /* glsl */ `
       varying vec3 vNormal;
       varying vec3 vViewPosition;
       varying vec3 vWorldPosition;
 
-      // Ashima 3D Simplex Noise
-      vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
-      vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
-
-      float snoise(vec3 v){
-        const vec2  C = vec2(1.0/6.0, 1.0/3.0);
-        const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
-        vec3 i  = floor(v + dot(v, C.yyy));
-        vec3 x0 = v - i + dot(i, C.xxx);
-        vec3 g = step(x0.yzx, x0.xyz);
-        vec3 l = 1.0 - g;
-        vec3 i1 = min(g.xyz, l.zxy);
-        vec3 i2 = max(g.xyz, l.zxy);
-        vec3 x1 = x0 - i1 + C.xxx;
-        vec3 x2 = x0 - i2 + C.yyy;
-        vec3 x3 = x0 - D.yyy;
-        i = mod(i, 289.0);
-        vec4 p = permute(permute(permute(
-                  i.z + vec4(0.0, i1.z, i2.z, 1.0))
-                + i.y + vec4(0.0, i1.y, i2.y, 1.0))
-                + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-        float n_ = 1.0/7.0;
-        vec3  ns = n_ * D.wyz - D.xzx;
-        vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
-        vec4 x_ = floor(j * ns.z);
-        vec4 y_ = floor(j - 7.0 * x_);
-        vec4 x = x_ *ns.x + ns.yyyy;
-        vec4 y = y_ *ns.x + ns.yyyy;
-        vec4 h = 1.0 - abs(x) - abs(y);
-        vec4 b0 = vec4(x.xy, y.xy);
-        vec4 b1 = vec4(x.zw, y.zw);
-        vec4 s0 = floor(b0)*2.0 + 1.0;
-        vec4 s1 = floor(b1)*2.0 + 1.0;
-        vec4 sh = -step(h, vec4(0.0));
-        vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
-        vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
-        vec3 p0 = vec3(a0.xy,h.x);
-        vec3 p1 = vec3(a0.zw,h.y);
-        vec3 p2 = vec3(a1.xy,h.z);
-        vec3 p3 = vec3(a1.zw,h.w);
-        vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
-        p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-        vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
-        m = m * m;
-        return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
-      }
-
-      vec3 displacePoint(vec3 p, vec3 n) {
-        float t = uTime * 0.28 * uMotionScale;
-        float n1 = snoise(p * 1.15 + vec3(t, -t * 0.7, t * 0.5));
-        float n2 = snoise(p * 2.35 - vec3(t * 0.6, t * 0.9, 0.0)) * 0.35;
-        float mousePull = dot(normalize(p.xy + 0.001), uMouse) * 0.06 * uMotionScale;
-        float disp = (n1 + n2) * 0.22 + mousePull;
-        return p + n * disp;
-      }
-
       void main() {
-        vec3 p = position;
-        vec3 n = normalize(normal);
-
-        // Finite-difference tangent basis for accurate smooth displaced normals
-        vec3 up = abs(n.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-        vec3 tangent = normalize(cross(up, n));
-        vec3 bitangent = normalize(cross(n, tangent));
-
-        float eps = 0.02;
-        vec3 displaced = displacePoint(p, n);
-        vec3 dx = displacePoint(p + tangent * eps, n) - displaced;
-        vec3 dy = displacePoint(p + bitangent * eps, n) - displaced;
-        vec3 displacedNormal = normalize(cross(dx, dy));
-
-        vNormal = normalize(normalMatrix * displacedNormal);
-        vec4 worldPosition = modelMatrix * vec4(displaced, 1.0);
-        vWorldPosition = worldPosition.xyz;
-        vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
+        vNormal = normalize(normalMatrix * normal);
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldPosition = worldPos.xyz;
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
         vViewPosition = -mvPosition.xyz;
         gl_Position = projectionMatrix * mvPosition;
       }
     `;
 
-    // Fragment Shader: Studio softbox reflections on dark liquid obsidian
-    const fragmentShader = /* glsl */ `
-      uniform float uTime;
+    const glassFragmentShader = /* glsl */ `
       uniform vec3 uKeyLightPos;
+      uniform float uIsCore;
 
       varying vec3 vNormal;
       varying vec3 vViewPosition;
       varying vec3 vWorldPosition;
 
-      float hash(vec2 p) {
-        p = fract(p * vec2(123.34, 456.21));
-        p += dot(p, p + 45.32);
-        return fract(p.x * p.y);
-      }
-
       void main() {
         vec3 N = normalize(vNormal);
         vec3 V = normalize(vViewPosition);
-        vec3 R = reflect(-V, N);
-
-        // Studio softbox environment approximation
-        float topSoftbox = smoothstep(0.25, 0.85, R.y * 0.7 + R.x * 0.35);
-        float sideStrip = smoothstep(0.55, 0.95, -R.x * 0.8 + R.y * 0.25);
-        float horizonGlow = pow(1.0 - abs(R.y), 4.0) * 0.22;
-
-        // Key light specular
         vec3 L = normalize(uKeyLightPos - vWorldPosition);
         vec3 H = normalize(L + V);
-        float keySpec = pow(max(dot(N, H), 0.0), 64.0) * 0.95;
 
-        // Fresnel silver rim
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+        float NdotL = max(dot(N, L), 0.0);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+        float spec = pow(max(dot(N, H), 0.0), 40.0) * 0.85;
 
-        vec3 obsidian = vec3(0.022, 0.022, 0.028);
-        vec3 titanium = vec3(0.16, 0.165, 0.18);
-        vec3 silver = vec3(0.68, 0.69, 0.74);
-        vec3 highlight = vec3(0.96, 0.96, 0.98);
+        vec3 baseColor = uIsCore > 0.5
+          ? vec3(0.22, 0.23, 0.26)
+          : vec3(0.03, 0.03, 0.04);
+        vec3 rimColor = uIsCore > 0.5
+          ? vec3(0.95, 0.96, 1.0)
+          : vec3(0.62, 0.64, 0.68);
 
-        vec3 color = obsidian;
-        color = mix(color, titanium, horizonGlow + sideStrip * 0.45);
-        color = mix(color, silver, topSoftbox * 0.55 + fresnel * 0.5);
-        color += highlight * (keySpec + pow(topSoftbox, 3.0) * 0.35);
+        vec3 color = mix(baseColor, rimColor, fresnel * 0.72 + NdotL * 0.16);
+        color += vec3(0.96) * spec;
 
-        // Micro-dither to prevent dark gradient banding
-        float grain = (hash(gl_FragCoord.xy) - 0.5) * 0.025;
-        color += vec3(grain);
+        float alpha = uIsCore > 0.5
+          ? clamp(0.68 + fresnel * 0.3, 0.0, 0.96)
+          : clamp(0.22 + fresnel * 0.55 + spec * 0.3, 0.0, 0.88);
 
-        gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+        gl_FragColor = vec4(clamp(color, 0.0, 1.0), alpha);
       }
     `;
 
-    const uniforms = {
-      uTime: { value: 0 },
-      uMotionScale: { value: prefersReducedMotion ? 0 : 1 },
-      uMouse: { value: new THREE.Vector2(0, 0) },
-      uKeyLightPos: { value: new THREE.Vector3(4.0, 5.0, 5.0) },
+    const sharedUniforms = {
+      uKeyLightPos: { value: new THREE.Vector3(4.5, 5.0, 5.5) },
     };
 
-    const geometry = new THREE.IcosahedronGeometry(1.42, 48);
-    const material = new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader,
-      fragmentShader,
+    const outerMat = new THREE.ShaderMaterial({
+      uniforms: {
+        ...sharedUniforms,
+        uIsCore: { value: 0.0 },
+      },
+      vertexShader: glassVertexShader,
+      fragmentShader: glassFragmentShader,
+      transparent: true,
+      depthWrite: false,
     });
 
-    const sculpture = new THREE.Mesh(geometry, material);
-    sculpture.position.set(vpConfig.offsetX, vpConfig.offsetY, 0);
-    sculpture.scale.setScalar(vpConfig.baseScale);
-    scene.add(sculpture);
+    const coreMat = new THREE.ShaderMaterial({
+      uniforms: {
+        ...sharedUniforms,
+        uIsCore: { value: 1.0 },
+      },
+      vertexShader: glassVertexShader,
+      fragmentShader: glassFragmentShader,
+      transparent: true,
+      depthWrite: false,
+    });
+
+    const rootGroup = new THREE.Group();
+    rootGroup.position.set(vpConfig.offsetX, vpConfig.offsetY, 0);
+    rootGroup.scale.setScalar(vpConfig.baseScale);
+    rootGroup.rotation.set(0.45, -0.65, 0.1);
+    scene.add(rootGroup);
+
+    // 3x3x3 Kinetic Compute Matrix (27 architectural software/AI modules)
+    const boxSize = 0.42;
+    const spacing = 0.54;
+    const boxGeo = new THREE.BoxGeometry(boxSize, boxSize, boxSize);
+    const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+    const modules: ModuleNode[] = [];
+
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        for (let z = -1; z <= 1; z++) {
+          const isCenterCore = x === 0 && y === 0 && z === 0;
+          const nodeGroup = new THREE.Group();
+          const basePos = new THREE.Vector3(
+            x * spacing,
+            y * spacing,
+            z * spacing
+          );
+          nodeGroup.position.copy(basePos);
+
+          const mesh = new THREE.Mesh(
+            boxGeo,
+            isCenterCore ? coreMat : outerMat
+          );
+          nodeGroup.add(mesh);
+
+          const edgeMat = new THREE.LineBasicMaterial({
+            color: isCenterCore ? 0xffffff : 0xd4d4d8,
+            transparent: true,
+            opacity: isCenterCore ? 0.85 : 0.28,
+          });
+          const edges = new THREE.LineSegments(edgesGeo, edgeMat);
+          nodeGroup.add(edges);
+
+          rootGroup.add(nodeGroup);
+
+          modules.push({
+            group: nodeGroup,
+            basePos,
+            gridCoord: new THREE.Vector3(x, y, z),
+            edgeMat,
+            phase: (x + 1) * 0.7 + (y + 1) * 1.1 + (z + 1) * 0.9,
+          });
+        }
+      }
+    }
+
+    // Drag-to-orbit + cursor tilt state
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+    let dragRotX = 0;
+    let dragRotY = 0;
+    let targetDragRotX = 0;
+    let targetDragRotY = 0;
 
     let targetMouseX = 0;
     let targetMouseY = 0;
+    let smoothMouseX = 0;
+    let smoothMouseY = 0;
 
-    const handlePointerMove = (e: MouseEvent) => {
-      if (prefersReducedMotion) return;
-      targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      targetMouseY = -((e.clientY / window.innerHeight) * 2 - 1);
+    const handlePointerDown = (e: PointerEvent) => {
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+      canvas.style.cursor = "grabbing";
+      canvas.setPointerCapture?.(e.pointerId);
     };
 
-    window.addEventListener("mousemove", handlePointerMove, { passive: true });
+    const handlePointerMove = (e: PointerEvent) => {
+      if (isDragging) {
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        targetDragRotY += dx * 0.008;
+        targetDragRotX += dy * 0.008;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      }
+
+      if (!prefersReducedMotion) {
+        targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        targetMouseY = -((e.clientY / window.innerHeight) * 2 - 1);
+      }
+    };
+
+    const handlePointerUp = (e: PointerEvent) => {
+      if (!isDragging) return;
+      isDragging = false;
+      canvas.style.cursor = "grab";
+      canvas.releasePointerCapture?.(e.pointerId);
+    };
+
+    const handleDoubleClick = (e: MouseEvent) => {
+      e.preventDefault();
+    };
+
+    canvas.addEventListener("pointerdown", handlePointerDown);
+    canvas.addEventListener("dblclick", handleDoubleClick);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
 
     const handleResize = () => {
       if (!container) return;
-      const newWidth = container.clientWidth || window.innerWidth;
-      const newHeight = container.clientHeight || window.innerHeight;
+      const newWidth = container.clientWidth || 480;
+      const newHeight = container.clientHeight || 480;
       if (newWidth === 0 || newHeight === 0) return;
 
-      vpConfig = getViewportConfig(newWidth);
+      vpConfig = getViewportConfig(newWidth, newHeight);
       camera.aspect = newWidth / newHeight;
       camera.position.z = vpConfig.cameraZ;
       camera.updateProjectionMatrix();
@@ -261,6 +284,7 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const clock = new THREE.Clock();
+    let smoothPointerMag = 0;
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
@@ -268,34 +292,70 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
 
       const elapsed = clock.getElapsedTime();
 
+      dragRotX += (targetDragRotX - dragRotX) * 0.08;
+      dragRotY += (targetDragRotY - dragRotY) * 0.08;
+
       if (!prefersReducedMotion) {
-        uniforms.uTime.value = elapsed;
+        smoothMouseX += (targetMouseX - smoothMouseX) * 0.05;
+        smoothMouseY += (targetMouseY - smoothMouseY) * 0.05;
 
-        uniforms.uMouse.value.x +=
-          (targetMouseX - uniforms.uMouse.value.x) * 0.05;
-        uniforms.uMouse.value.y +=
-          (targetMouseY - uniforms.uMouse.value.y) * 0.05;
-
-        uniforms.uKeyLightPos.value.x = 4.0 + uniforms.uMouse.value.x * 2.5;
-        uniforms.uKeyLightPos.value.y = 5.0 + uniforms.uMouse.value.y * 2.5;
+        sharedUniforms.uKeyLightPos.value.x = 4.5 + smoothMouseX * 3.0;
+        sharedUniforms.uKeyLightPos.value.y = 5.0 + smoothMouseY * 3.0;
 
         const scrollProgress = Math.min(
           window.scrollY / Math.max(window.innerHeight, 1),
           1
         );
 
-        sculpture.position.x = vpConfig.offsetX;
-        sculpture.position.y =
+        rootGroup.position.x = vpConfig.offsetX;
+        rootGroup.position.y =
           vpConfig.offsetY +
           Math.sin(elapsed * 0.7) * 0.05 -
           scrollProgress * 0.4;
-        sculpture.position.z = -scrollProgress * 1.2;
+        rootGroup.position.z = -scrollProgress * 1.2;
 
-        sculpture.scale.setScalar(
+        rootGroup.scale.setScalar(
           vpConfig.baseScale * (1 - scrollProgress * 0.12)
         );
-        sculpture.rotation.y = elapsed * 0.12 + uniforms.uMouse.value.x * 0.25;
-        sculpture.rotation.x = uniforms.uMouse.value.y * 0.18;
+
+        rootGroup.rotation.y =
+          -0.65 + elapsed * 0.14 + smoothMouseX * 0.32 + dragRotY;
+        rootGroup.rotation.x =
+          0.45 +
+          Math.sin(elapsed * 0.35) * 0.08 +
+          smoothMouseY * 0.22 +
+          dragRotX;
+
+        // Modular computational breathing & smooth cursor-reactive expansion
+        const targetPointerMag = Math.min(
+          Math.hypot(smoothMouseX, smoothMouseY) * 0.08,
+          0.1
+        );
+        smoothPointerMag += (targetPointerMag - smoothPointerMag) * 0.06;
+
+        for (let i = 0; i < modules.length; i++) {
+          const mod = modules[i];
+          const wave = Math.sin(elapsed * 1.15 + mod.phase) * 0.045;
+          const expand = 1.0 + wave + smoothPointerMag;
+
+          mod.group.position.set(
+            mod.basePos.x * expand,
+            mod.basePos.y * expand,
+            mod.basePos.z * expand
+          );
+
+          const isCenter =
+            mod.gridCoord.x === 0 &&
+            mod.gridCoord.y === 0 &&
+            mod.gridCoord.z === 0;
+          if (!isCenter) {
+            const pulse = 0.5 + 0.5 * Math.sin(elapsed * 1.4 + mod.phase);
+            mod.edgeMat.opacity = 0.16 + pulse * 0.24;
+          }
+        }
+      } else {
+        rootGroup.rotation.y = -0.65 + dragRotY;
+        rootGroup.rotation.x = 0.45 + dragRotX;
       }
 
       renderer.render(scene, camera);
@@ -307,11 +367,20 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
       cancelAnimationFrame(animationFrameId);
       observer.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("mousemove", handlePointerMove);
+      canvas.removeEventListener("pointerdown", handlePointerDown);
+      canvas.removeEventListener("dblclick", handleDoubleClick);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
       window.removeEventListener("resize", handleResize);
 
-      geometry.dispose();
-      material.dispose();
+      boxGeo.dispose();
+      edgesGeo.dispose();
+      outerMat.dispose();
+      coreMat.dispose();
+      for (let i = 0; i < modules.length; i++) {
+        modules[i].edgeMat.dispose();
+      }
       renderer.dispose();
 
       if (container.contains(canvas)) {
@@ -327,7 +396,7 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
   return (
     <div
       ref={containerRef}
-      className={`pointer-events-none select-none ${className}`}
+      className={`select-none ${className}`}
       aria-hidden="true"
     />
   );

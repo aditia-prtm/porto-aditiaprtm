@@ -3,11 +3,6 @@ import React from "react";
 export function HeroFallback() {
   return (
     <picture className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none">
-      <source
-        media="(max-width: 767px)"
-        srcSet="/hero/walaszczyk-studio-hero.webp"
-        type="image/webp"
-      />
       <img
         src="/hero/placeholder-hero.webp"
         alt=""

@@ -1,20 +1,50 @@
 "use client";
 
-import React from "react";
+import React, { useState, useCallback } from "react";
+import { HeroCanvas } from "./HeroCanvas";
+import { HeroFallback } from "./HeroFallback";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useWebGLSupport } from "@/hooks/useWebGLSupport";
+import type { HeroBackgroundConfig } from "./hero.config";
 
 export interface HeroBackgroundProps {
+  config?: Partial<HeroBackgroundConfig>;
   className?: string;
 }
 
 export function HeroBackground({ className = "" }: HeroBackgroundProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const hasWebGL = useWebGLSupport();
+  const [runtimeError, setRuntimeError] = useState(false);
+  const [isCanvasReady, setIsCanvasReady] = useState(false);
+
+  const handleError = useCallback(() => {
+    setRuntimeError(true);
+  }, []);
+
+  const handleReady = useCallback(() => {
+    setIsCanvasReady(true);
+  }, []);
+
+  const shouldUseOnlyFallback = prefersReducedMotion || !hasWebGL || runtimeError;
+
   return (
     <div
       className={`absolute inset-0 z-0 overflow-hidden pointer-events-none select-none bg-[#09090b] ${className}`}
+      style={{ backgroundColor: "#09090b" }}
       aria-hidden="true"
     >
-      {/* Subtle monochrome studio depth gradient (never flashes white) */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_70%_45%,rgba(255,255,255,0.045),transparent_70%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(255,255,255,0.02),transparent_55%)]" />
+      {/* 1. Fast dark placeholder fallback */}
+      <HeroFallback />
+
+      {/* 2. Interactive WebGL Unicorn Studio Smoke Canvas */}
+      {!shouldUseOnlyFallback && (
+        <HeroCanvas
+          onError={handleError}
+          onReady={handleReady}
+          className={isCanvasReady ? "opacity-100" : "opacity-0"}
+        />
+      )}
     </div>
   );
 }
