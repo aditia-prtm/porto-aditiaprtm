@@ -58,7 +58,7 @@ export function Hero() {
         backgroundColor: "#09090b",
         visibility: prefersReducedMotion ? undefined : heroVisibility,
       }}
-      className="sticky top-0 z-0 min-h-[100dvh] lg:h-[100dvh] w-full overflow-hidden text-white select-none px-6 sm:px-10 md:px-14 lg:px-20 pt-6 pb-10 sm:py-12 bg-[#09090b] box-border flex flex-col justify-between"
+      className="sticky top-0 z-0 min-h-[100dvh] lg:h-[100dvh] w-full overflow-hidden text-white px-6 sm:px-10 md:px-14 lg:px-20 pt-6 pb-10 sm:py-12 bg-[#09090b] box-border flex flex-col justify-between"
     >
       {/* Layer 0: Interactive WebGL Satin Smoke Background */}
       <HeroBackground />
@@ -86,7 +86,7 @@ export function Hero() {
         className="relative z-10 my-auto w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12 origin-center will-change-transform transform-gpu"
       >
         {/* Left Column: Typography, Bio & CTAs */}
-        <div className="relative z-10 lg:col-span-6 flex flex-col items-start">
+        <div className="relative z-10 lg:col-span-6 flex flex-col items-start select-text">
           {/* Role & Location */}
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
@@ -162,7 +162,7 @@ export function Hero() {
                 href={hero.primaryCta.href}
                 variant="primary"
                 size="lg"
-                className="text-sm sm:text-base font-semibold"
+                className="text-sm sm:text-base font-semibold select-text"
               >
                 {hero.primaryCta.label}
               </Button>
@@ -220,7 +220,7 @@ export function Hero() {
                   });
                 }
               }}
-              className="group relative flex items-center justify-center w-11 h-11 rounded-full border border-white/15 bg-white/[0.03] backdrop-blur-md cursor-pointer transition-colors hover:border-white/35 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              className="group relative flex items-center justify-center w-11 h-11 rounded-full border border-white/15 bg-white/[0.03] backdrop-blur-md cursor-pointer select-none transition-colors hover:border-white/35 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               <motion.svg
                 aria-hidden="true"
