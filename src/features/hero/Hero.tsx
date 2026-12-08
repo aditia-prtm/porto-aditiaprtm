@@ -38,6 +38,7 @@ export function Hero() {
     [1, 0.7, 0]
   );
   const parallaxY = useTransform(scrollYProgress, [0, 1], ["0%", "6%"]);
+  const scrollCueOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
   const heroVisibility = useTransform(scrollYProgress, (pos) =>
     pos >= 0.98 ? "hidden" : "visible"
   );
@@ -183,14 +184,72 @@ export function Hero() {
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.2, delay: 1.0, ease: STUDIO_EASE }}
-          className="absolute -top-32 -right-28 sm:-top-36 sm:-right-24 z-0 pointer-events-none flex items-center justify-center w-[420px] h-[420px] sm:w-[500px] sm:h-[500px] lg:relative lg:top-auto lg:right-auto lg:z-auto lg:pointer-events-auto lg:col-span-6 lg:w-full lg:h-[520px]"
+          className="absolute -top-28 -right-24 sm:-top-32 sm:-right-20 z-0 pointer-events-none flex items-center justify-center w-[360px] h-[360px] sm:w-[440px] sm:h-[440px] lg:relative lg:top-auto lg:right-auto lg:z-auto lg:pointer-events-auto lg:col-span-6 lg:w-full lg:h-[520px]"
         >
           <Hero3DObject className="w-full h-full opacity-75 sm:opacity-80 lg:opacity-100" />
         </motion.div>
       </motion.div>
 
-      {/* Bottom Spacer for Vertical Symmetry */}
-      <div className="relative z-10 h-4 sm:h-8 w-full shrink-0" aria-hidden="true" />
+      {/* Bottom Center Scroll Indicator */}
+      <motion.div
+        style={prefersReducedMotion ? undefined : { opacity: scrollCueOpacity }}
+        className="relative z-10 w-full shrink-0 flex justify-center pt-2"
+      >
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, delay: 1.55, ease: STUDIO_EASE }}
+        >
+          <Magnetic>
+            <motion.button
+              type="button"
+              aria-label="Scroll to about section"
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.06 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+              transition={{ duration: 0.25, ease: STUDIO_EASE }}
+              onClick={() => {
+                const nextSection = document.getElementById("about");
+                if (nextSection) {
+                  nextSection.scrollIntoView({
+                    behavior: prefersReducedMotion ? "auto" : "smooth",
+                  });
+                } else {
+                  window.scrollBy({
+                    top: window.innerHeight,
+                    behavior: prefersReducedMotion ? "auto" : "smooth",
+                  });
+                }
+              }}
+              className="group relative flex items-center justify-center w-11 h-11 rounded-full border border-white/15 bg-white/[0.03] backdrop-blur-md cursor-pointer transition-colors hover:border-white/35 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              <motion.svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="w-5 h-5 text-zinc-400 group-hover:text-white transition-colors"
+                animate={
+                  prefersReducedMotion
+                    ? undefined
+                    : { y: [-2, 2.5, -2] }
+                }
+                transition={{
+                  duration: 2.4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <path
+                  d="M6 9l6 6 6-6"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </motion.svg>
+            </motion.button>
+          </Magnetic>
+        </motion.div>
+      </motion.div>
     </motion.section>
   );
 }
