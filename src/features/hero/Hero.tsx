@@ -57,28 +57,21 @@ export function Hero() {
         backgroundColor: "#09090b",
         visibility: prefersReducedMotion ? undefined : heroVisibility,
       }}
-      className="sticky top-0 z-0 h-[100dvh] w-full overflow-hidden text-white select-none px-6 sm:px-10 md:px-14 lg:px-20 pt-6 pb-8 sm:py-12 bg-[#09090b] box-border"
+      className="sticky top-0 z-0 min-h-[100dvh] lg:h-[100dvh] w-full overflow-hidden text-white select-none px-6 sm:px-10 md:px-14 lg:px-20 pt-6 pb-10 sm:py-12 bg-[#09090b] box-border flex flex-col justify-between"
     >
       {/* Layer 0: Interactive WebGL Satin Smoke Background */}
       <HeroBackground />
 
-      {/* Layer 1: Full-Bleed Smoked-Glass Compute Matrix (Drag-Interactive) */}
-      <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.2, delay: 1.0, ease: STUDIO_EASE }}
-        className="absolute inset-0 z-[5] pointer-events-auto"
-      >
-        <Hero3DObject className="w-full h-full" />
-      </motion.div>
-
-      {/* Subtle left-side scrim for crisp typography contrast without dimming the smoke */}
+      {/* Subtle left-side scrim for crisp typography contrast */}
       <div
         className="absolute inset-0 z-[2] pointer-events-none bg-gradient-to-r from-[#09090b]/55 via-[#09090b]/15 to-transparent"
         aria-hidden="true"
       />
 
-      {/* Layer 2: Editorial Foreground */}
+      {/* Top Spacer for Fixed Navbar */}
+      <div className="relative z-10 h-14 sm:h-16 w-full shrink-0" aria-hidden="true" />
+
+      {/* Balanced 6 / 6 Editorial Grid */}
       <motion.div
         style={
           prefersReducedMotion
@@ -89,13 +82,10 @@ export function Hero() {
                 y: parallaxY,
               }
         }
-        className="relative z-10 h-full w-full max-w-7xl mx-auto flex flex-col justify-between origin-center will-change-transform transform-gpu pointer-events-none"
+        className="relative z-10 my-auto w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12 origin-center will-change-transform transform-gpu"
       >
-        {/* Top Spacer for Fixed Navbar */}
-        <div className="h-14 sm:h-16 w-full shrink-0" aria-hidden="true" />
-
-        {/* Main Editorial Block */}
-        <div className="my-auto max-w-xl flex flex-col items-start pointer-events-auto">
+        {/* Left Column: Typography, Bio & CTAs */}
+        <div className="relative z-10 lg:col-span-6 flex flex-col items-start">
           {/* Role & Location */}
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
@@ -106,8 +96,8 @@ export function Hero() {
             {profile.role}, {profile.location}
           </motion.p>
 
-          {/* Monumental Display Name (Standard Tailwind scale for guaranteed rendering) */}
-          <h1 className="flex flex-col text-5xl sm:text-7xl lg:text-8xl xl:text-[length:6.5rem] font-semibold tracking-[-0.04em] leading-[0.92] text-white mb-6 sm:mb-8">
+          {/* Monumental Display Name */}
+          <h1 className="flex flex-col text-5xl sm:text-7xl lg:text-8xl xl:text-[length:6.25rem] font-semibold tracking-[-0.04em] leading-[0.92] text-white mb-6 sm:mb-8">
             <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
               <motion.span
                 initial={
@@ -187,7 +177,20 @@ export function Hero() {
             </Magnetic>
           </motion.div>
         </div>
+
+        {/* Right Column: Centered 3D Kinetic Compute Matrix (Top-right asymmetric backdrop on mobile, right column on desktop) */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, delay: 1.0, ease: STUDIO_EASE }}
+          className="absolute -top-32 -right-28 sm:-top-36 sm:-right-24 z-0 pointer-events-none flex items-center justify-center w-[420px] h-[420px] sm:w-[500px] sm:h-[500px] lg:relative lg:top-auto lg:right-auto lg:z-auto lg:pointer-events-auto lg:col-span-6 lg:w-full lg:h-[520px]"
+        >
+          <Hero3DObject className="w-full h-full opacity-75 sm:opacity-80 lg:opacity-100" />
+        </motion.div>
       </motion.div>
+
+      {/* Bottom Spacer for Vertical Symmetry */}
+      <div className="relative z-10 h-4 sm:h-8 w-full shrink-0" aria-hidden="true" />
     </motion.section>
   );
 }

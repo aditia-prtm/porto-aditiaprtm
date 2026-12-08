@@ -30,19 +30,19 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
     let isVisible = true;
     let isPageVisible = !document.hidden;
 
-    const getViewportConfig = (w: number) => {
+    const getViewportConfig = (w: number, h: number) => {
+      const aspect = w / Math.max(h, 1);
+      // Scale camera distance dynamically if container is narrow so the 3x3x3 matrix never clips
+      const aspectBoost = aspect < 1 ? (1 / aspect) * 0.55 : 0;
       if (w < 640) {
-        return { cameraZ: 7.4, offsetX: 0, offsetY: 0.9, baseScale: 0.78 };
+        return { cameraZ: 5.4 + aspectBoost, offsetX: 0, offsetY: 0, baseScale: 1.0 };
       }
-      if (w < 1024) {
-        return { cameraZ: 6.2, offsetX: 0.85, offsetY: 0.05, baseScale: 0.96 };
-      }
-      return { cameraZ: 5.5, offsetX: 1.08, offsetY: 0.0, baseScale: 1.18 };
+      return { cameraZ: 5.2 + aspectBoost, offsetX: 0, offsetY: 0, baseScale: 1.08 };
     };
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    let vpConfig = getViewportConfig(width);
+    const width = container.clientWidth || 480;
+    const height = container.clientHeight || 480;
+    let vpConfig = getViewportConfig(width, height);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
@@ -260,11 +260,11 @@ export function Hero3DObject({ className = "" }: Hero3DObjectProps) {
 
     const handleResize = () => {
       if (!container) return;
-      const newWidth = container.clientWidth || window.innerWidth;
-      const newHeight = container.clientHeight || window.innerHeight;
+      const newWidth = container.clientWidth || 480;
+      const newHeight = container.clientHeight || 480;
       if (newWidth === 0 || newHeight === 0) return;
 
-      vpConfig = getViewportConfig(newWidth);
+      vpConfig = getViewportConfig(newWidth, newHeight);
       camera.aspect = newWidth / newHeight;
       camera.position.z = vpConfig.cameraZ;
       camera.updateProjectionMatrix();
