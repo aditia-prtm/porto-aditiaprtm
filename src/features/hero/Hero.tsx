@@ -54,22 +54,29 @@ export function Hero() {
       id="hero"
       aria-label="Hero Section"
       style={{
+        backgroundColor: "#09090b",
         visibility: prefersReducedMotion ? undefined : heroVisibility,
       }}
       className="sticky top-0 z-0 h-[100dvh] w-full overflow-hidden text-white select-none px-6 sm:px-10 md:px-14 lg:px-20 pt-6 pb-8 sm:py-12 bg-[#09090b] box-border"
     >
-      {/* Layer 0: Clean Monochrome Studio Atmosphere */}
+      {/* Layer 0: Interactive WebGL Satin Smoke Background */}
       <HeroBackground />
 
-      {/* Layer 1: Full-Bleed Liquid-Obsidian Chrome 3D Sculpture */}
+      {/* Layer 1: Full-Bleed Smoked-Glass Compute Matrix (Drag-Interactive) */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2, delay: 1.0, ease: STUDIO_EASE }}
-        className="absolute inset-0 z-[1] pointer-events-none"
+        className="absolute inset-0 z-[5] pointer-events-auto"
       >
         <Hero3DObject className="w-full h-full" />
       </motion.div>
+
+      {/* Subtle left-side scrim for crisp typography contrast without dimming the smoke */}
+      <div
+        className="absolute inset-0 z-[2] pointer-events-none bg-gradient-to-r from-[#09090b]/55 via-[#09090b]/15 to-transparent"
+        aria-hidden="true"
+      />
 
       {/* Layer 2: Editorial Foreground */}
       <motion.div
@@ -82,13 +89,13 @@ export function Hero() {
                 y: parallaxY,
               }
         }
-        className="relative z-10 h-full w-full max-w-[1400px] mx-auto flex flex-col justify-between origin-center will-change-transform transform-gpu"
+        className="relative z-10 h-full w-full max-w-7xl mx-auto flex flex-col justify-between origin-center will-change-transform transform-gpu pointer-events-none"
       >
         {/* Top Spacer for Fixed Navbar */}
         <div className="h-14 sm:h-16 w-full shrink-0" aria-hidden="true" />
 
         {/* Main Editorial Block */}
-        <div className="my-auto max-w-2xl flex flex-col items-start">
+        <div className="my-auto max-w-xl flex flex-col items-start pointer-events-auto">
           {/* Role & Location */}
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
