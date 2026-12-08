@@ -179,14 +179,14 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Right Column: Centered 3D Kinetic Compute Matrix (Top-right asymmetric backdrop on mobile, right column on desktop) */}
+        {/* Right Column: Centered 3D Kinetic Compute Matrix (Desktop only) */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.2, delay: 1.0, ease: STUDIO_EASE }}
-          className="absolute -top-28 -right-24 sm:-top-32 sm:-right-20 z-0 pointer-events-none flex items-center justify-center w-[360px] h-[360px] sm:w-[440px] sm:h-[440px] lg:relative lg:top-auto lg:right-auto lg:z-auto lg:pointer-events-auto lg:col-span-6 lg:w-full lg:h-[520px]"
+          className="hidden lg:flex lg:col-span-6 items-center justify-center w-full h-[520px]"
         >
-          <Hero3DObject className="w-full h-full opacity-75 sm:opacity-80 lg:opacity-100" />
+          <Hero3DObject className="w-full h-full" />
         </motion.div>
       </motion.div>
 
