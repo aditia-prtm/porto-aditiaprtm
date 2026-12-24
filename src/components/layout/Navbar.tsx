@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { FiX, FiMenu, FiGithub, FiLinkedin, FiInstagram, FiMail } from "react-icons/fi";
@@ -182,12 +183,17 @@ export function Navbar() {
         <div className="flex items-center">
           <Link
             href="/"
-            className="group flex items-center gap-1.5 text-2xl font-bold tracking-tight text-white hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded"
+            className="group flex items-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
             aria-label={`${portfolio.profile.name} - Home`}
           >
-            <span className="font-sans font-semibold tracking-tighter text-2xl">
-              A<span className="text-zinc-500">.</span>
-            </span>
+            <Image
+              src="/logo.svg"
+              alt=""
+              width={36}
+              height={36}
+              priority
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg"
+            />
           </Link>
         </div>
 
@@ -240,12 +246,16 @@ export function Navbar() {
               <Link
                 href="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="group flex items-center gap-1.5 text-2xl font-bold tracking-tight text-white hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded"
+                className="group flex items-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
                 aria-label={`${portfolio.profile.name} - Home`}
               >
-                <span className="font-sans font-semibold tracking-tighter text-2xl">
-                  A<span className="text-zinc-500">.</span>
-                </span>
+                <Image
+                  src="/logo.svg"
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg"
+                />
               </Link>
 
               {/* Close Button "X" */}
