@@ -32,11 +32,13 @@ const CURTAIN_EASE = [0.16, 1, 0.3, 1] as const;
 function RollingNavLink({
   href,
   label,
+  isActive,
   prefersReducedMotion,
   onNavigate,
 }: {
   href: string;
   label: string;
+  isActive: boolean;
   prefersReducedMotion: boolean;
   onNavigate?: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
 }) {
@@ -45,7 +47,9 @@ function RollingNavLink({
       <Link
         href={href}
         onClick={(e) => onNavigate?.(e, href)}
-        className="text-sm font-medium text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full px-2.5 py-1"
+        className={`relative text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full px-3 py-1.5 ${
+          isActive ? "text-white bg-white/[0.08]" : "text-zinc-400 hover:text-white"
+        }`}
       >
         {label}
       </Link>
@@ -56,12 +60,22 @@ function RollingNavLink({
     <motion.div
       initial="initial"
       whileHover="hover"
-      className="relative overflow-hidden text-sm font-medium select-none"
+      className="relative overflow-hidden text-sm font-medium select-none rounded-full"
     >
+      {isActive && (
+        <motion.span
+          layoutId="nav-active-pill"
+          transition={{ duration: 0.45, ease: STUDIO_EASE }}
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.08]"
+        />
+      )}
       <Link
         href={href}
         onClick={(e) => onNavigate?.(e, href)}
-        className="block px-2.5 py-1 text-zinc-300 hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full"
+        className={`relative z-10 block px-3 py-1.5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-full ${
+          isActive ? "text-white" : "text-zinc-400 hover:text-white"
+        }`}
       >
         <div className="relative overflow-hidden leading-tight">
           {/* Top Line: Slides up on hover */}
@@ -116,8 +130,51 @@ function RollingNavLink({
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
   const prefersReducedMotion = usePrefersReducedMotion();
   const lenis = useLenis();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 12);
+      if (y < 120) {
+        setActiveSection("");
+      }
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Track active section in viewport for pill indicator
+  useEffect(() => {
+    const sectionIds = portfolio.navigation
+      .map((item) => item.href)
+      .filter((href) => href.startsWith("#"))
+      .map((href) => href.slice(1));
+
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-40% 0px -45% 0px", threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   // Lock background & Lenis smooth scroll when mobile menu is open
   useEffect(() => {
@@ -175,57 +232,92 @@ export function Navbar() {
     <>
       <motion.header
         initial={prefersReducedMotion ? false : { y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.85, delay: 1.2, ease: STUDIO_EASE }}
-        className="fixed top-0 left-0 right-0 z-50 w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between pointer-events-auto mix-blend-difference"
+        animate={{
+          y: 0,
+          opacity: 1,
+          paddingTop: isScrolled ? 16 : 24,
+        }}
+        transition={{
+          y: { duration: 0.85, delay: 1.2, ease: STUDIO_EASE },
+          opacity: { duration: 0.85, delay: 1.2, ease: STUDIO_EASE },
+          paddingTop: { duration: prefersReducedMotion ? 0 : 0.55, ease: STUDIO_EASE },
+        }}
+        className="fixed top-0 left-0 right-0 z-50 w-full px-4 sm:px-8 md:px-16 flex justify-center pointer-events-none"
       >
-        {/* Monogram / Brand */}
-        <div className="flex items-center">
-          <Link
-            href="/"
-            className="group flex items-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
-            aria-label={`${portfolio.profile.name} - Home`}
-          >
-            <Image
-              src="/logo.svg"
-              alt=""
-              width={36}
-              height={36}
-              priority
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg"
-            />
-          </Link>
-        </div>
-
-        {/* Centered Desktop Navigation with Text Roll Effect */}
-        <nav
-          aria-label="Main Navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-8 absolute left-1/2 -translate-x-1/2"
+        <motion.div
+          animate={{
+            maxWidth: isScrolled ? 768 : 1440,
+            paddingLeft: isScrolled ? 20 : 8,
+            paddingRight: isScrolled ? 20 : 8,
+            paddingTop: isScrolled ? 10 : 4,
+            paddingBottom: isScrolled ? 10 : 4,
+            backgroundColor: isScrolled
+              ? "rgba(9, 9, 11, 0.72)"
+              : "rgba(9, 9, 11, 0)",
+            borderColor: isScrolled
+              ? "rgba(255, 255, 255, 0.14)"
+              : "rgba(255, 255, 255, 0)",
+            backdropFilter: isScrolled ? "blur(20px)" : "blur(0px)",
+            boxShadow: isScrolled
+              ? "0 16px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08)"
+              : "0 16px 44px rgba(0, 0, 0, 0), inset 0 1px 0 rgba(255, 255, 255, 0)",
+          }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.6,
+            ease: STUDIO_EASE,
+          }}
+          className="w-full flex items-center justify-between pointer-events-auto rounded-full border"
         >
-          {portfolio.navigation.map((item) => (
-            <RollingNavLink
-              key={item.label}
-              href={item.href}
-              label={item.label}
-              prefersReducedMotion={prefersReducedMotion}
-              onNavigate={handleAnchorClick}
-            />
-          ))}
-        </nav>
+          {/* Left Panel: Brand Logo */}
+          <div className="flex items-center shrink-0">
+            <Link
+              href="/"
+              className="group flex items-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
+              aria-label={`${portfolio.profile.name} - Home`}
+            >
+              <Image
+                src="/logo.svg"
+                alt=""
+                width={36}
+                height={36}
+                priority
+                className={`rounded-lg transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isScrolled ? "w-8 h-8 scale-95" : "w-8 h-8 sm:w-9 sm:h-9 scale-100"
+                }`}
+              />
+            </Link>
+          </div>
 
-        {/* Right availability indicator / Mobile Burger Toggle */}
-        <div className="flex items-center gap-3">
-          {/* Mobile menu burger button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer hover:bg-white/10 transition-colors"
-            aria-expanded={mobileMenuOpen}
-            aria-label="Open navigation menu"
-          >
-            <FiMenu className="w-5 h-5 text-white" aria-hidden="true" />
-          </button>
-        </div>
+          {/* Right Panel: Desktop Navigation + Mobile Burger Toggle */}
+          <div className="flex items-center gap-3">
+            <nav
+              aria-label="Main Navigation"
+              className="hidden md:flex items-center gap-1 lg:gap-2"
+            >
+              {portfolio.navigation.map((item) => (
+                <RollingNavLink
+                  key={item.label}
+                  href={item.href}
+                  label={item.label}
+                  isActive={activeSection === item.href}
+                  prefersReducedMotion={prefersReducedMotion}
+                  onNavigate={handleAnchorClick}
+                />
+              ))}
+            </nav>
+
+            {/* Mobile menu burger button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer hover:bg-white/10 transition-colors"
+              aria-expanded={mobileMenuOpen}
+              aria-label="Open navigation menu"
+            >
+              <FiMenu className="w-5 h-5 text-white" aria-hidden="true" />
+            </button>
+          </div>
+        </motion.div>
       </motion.header>
 
       {/* Full-Screen Mobile Navigation Overlay (Walaszczyk / Awwwards Editorial Layout) */}
