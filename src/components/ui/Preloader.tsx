@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { STUDIO_EASE } from "./Motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -62,11 +63,16 @@ export function Preloader() {
           }}
           className="fixed inset-0 z-[10000] flex flex-col justify-between bg-[#09090b] text-white px-6 sm:px-12 py-8 sm:py-12 select-none pointer-events-auto"
         >
-          {/* Top Monogram & Status */}
-          <div className="flex items-center justify-baseline">
-            <span className="font-sans font-semibold tracking-tighter text-2xl">
-              A<span className="text-zinc-500">.</span>
-            </span>
+          {/* Top Logo & Status */}
+          <div className="flex items-center">
+            <Image
+              src="/logo.svg"
+              alt=""
+              width={36}
+              height={36}
+              priority
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg"
+            />
           </div>
 
           {/* Center Editorial Progress Bar */}
