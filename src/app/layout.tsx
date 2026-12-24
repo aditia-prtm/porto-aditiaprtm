@@ -19,6 +19,14 @@ export const metadata: Metadata = {
   keywords: portfolio.seo.keywords,
   authors: [{ name: portfolio.profile.name, url: portfolio.seo.url }],
   creator: portfolio.profile.name,
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/logo.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/logo.svg",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
