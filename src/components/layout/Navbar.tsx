@@ -362,32 +362,44 @@ export function Navbar() {
             }}
             className="md:hidden fixed inset-0 z-[100] h-[100dvh] w-full bg-[#09090b] text-white flex flex-col justify-between overflow-hidden select-none touch-none overscroll-none"
           >
-            {/* Top Bar inside Menu (Logo + Close Button) */}
-            <div className="w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between">
-              <Link
-                href="/#hero"
-                onClick={handleLogoClick}
-                className="group flex items-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
-                aria-label={`${portfolio.profile.name} - Scroll to Hero`}
+            {/* Top Bar inside Menu (Matches Navbar exact coordinates & button geometry) */}
+            <div
+              className={`w-full px-4 sm:px-8 flex justify-center ${
+                isScrolled ? "pt-4" : "pt-6"
+              }`}
+            >
+              <div
+                className={`w-full max-w-[1440px] flex items-center justify-between border border-transparent rounded-full ${
+                  isScrolled ? "px-5 py-2.5" : "px-2 py-1"
+                }`}
               >
-                <Image
-                  src="/logo.svg"
-                  alt=""
-                  width={36}
-                  height={36}
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg"
-                />
-              </Link>
+                <Link
+                  href="/#hero"
+                  onClick={handleLogoClick}
+                  className="group flex items-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
+                  aria-label={`${portfolio.profile.name} - Scroll to Hero`}
+                >
+                  <Image
+                    src="/logo.svg"
+                    alt=""
+                    width={36}
+                    height={36}
+                    className={`rounded-lg ${
+                      isScrolled ? "w-8 h-8 scale-95" : "w-8 h-8 sm:w-9 sm:h-9 scale-100"
+                    }`}
+                  />
+                </Link>
 
-              {/* Close Button "X" */}
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center w-11 h-11 -mr-2 text-white hover:text-zinc-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
-                aria-label="Close navigation menu"
-              >
-                <FiX className="w-8 h-8" />
-              </button>
+                {/* Close Button "X" */}
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+                  aria-label="Close navigation menu"
+                >
+                  <FiX className="w-5 h-5 text-white" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             {/* Menu Links List (Large Editorial Typography) */}
