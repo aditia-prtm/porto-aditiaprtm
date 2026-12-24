@@ -205,6 +205,34 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const heroEl = document.getElementById("hero");
+    if (!heroEl) return;
+    e.preventDefault();
+
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+      requestAnimationFrame(() => {
+        lenis?.start();
+        if (lenis) {
+          lenis.scrollTo(0, { duration: prefersReducedMotion ? 0 : 1.2 });
+        } else {
+          window.scrollTo({
+            top: 0,
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+          });
+        }
+      });
+    } else if (lenis) {
+      lenis.scrollTo(0, { duration: prefersReducedMotion ? 0 : 1.2 });
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+  };
+
   const handleAnchorClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
@@ -271,9 +299,10 @@ export function Navbar() {
           {/* Left Panel: Brand Logo */}
           <div className="flex items-center shrink-0">
             <Link
-              href="/"
+              href="/#hero"
+              onClick={handleLogoClick}
               className="group flex items-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
-              aria-label={`${portfolio.profile.name} - Home`}
+              aria-label={`${portfolio.profile.name} - Scroll to Hero`}
             >
               <Image
                 src="/logo.svg"
@@ -336,10 +365,10 @@ export function Navbar() {
             {/* Top Bar inside Menu (Logo + Close Button) */}
             <div className="w-full px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between">
               <Link
-                href="/"
-                onClick={() => setMobileMenuOpen(false)}
+                href="/#hero"
+                onClick={handleLogoClick}
                 className="group flex items-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg"
-                aria-label={`${portfolio.profile.name} - Home`}
+                aria-label={`${portfolio.profile.name} - Scroll to Hero`}
               >
                 <Image
                   src="/logo.svg"
